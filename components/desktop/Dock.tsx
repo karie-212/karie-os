@@ -80,9 +80,9 @@ export function Dock() {
   const { showToast } = useToast();
   const { isOpen, openWindow, photosOpen, openPhotos } = useWindowManager();
 
-  const baseSize = isXlScreen ? 46 : isLargeScreen ? 40 : 30;
-  const maxSize = isXlScreen ? 68 : isLargeScreen ? 58 : 42;
-  const reach = isXlScreen ? 140 : isLargeScreen ? 110 : 80;
+  const baseSize = isXlScreen ? 44 : isLargeScreen ? 38 : 28;
+  const maxSize = isXlScreen ? 66 : isLargeScreen ? 54 : 40;
+  const reach = isXlScreen ? 136 : isLargeScreen ? 104 : 76;
 
   const isRunning = (action: DockAction): boolean => {
     if (action.type === "window") return isOpen(action.windowId);

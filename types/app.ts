@@ -5,6 +5,7 @@ export type WindowId =
   | "work"
   | "process"
   | "contact"
+  | "appstore"
   | "terminal"
   | "vscode"
   | "zed"

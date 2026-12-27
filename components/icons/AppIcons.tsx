@@ -42,6 +42,10 @@ export function CalendarImageIcon() {
   return <IconImage src="/calendar-icon.webp" alt="Calendar" scale={1.25} />;
 }
 
+export function AppStoreImageIcon() {
+  return <IconImage src="/app-store-icon.png" alt="App Store" padding="4%" />;
+}
+
 export function GitHubImageIcon() {
   return <IconImage src="/github-icon.webp" alt="GitHub" />;
 }

@@ -1,4 +1,5 @@
 import {
+  AppStoreImageIcon,
   CalendarImageIcon,
   ClaudeImageIcon,
   ContactIcon,
@@ -53,6 +54,12 @@ export const DESKTOP_DOCK_ITEMS: DockItemConfig[] = [
     label: "Calendar",
     Icon: CalendarImageIcon,
     action: { type: "window", windowId: "process" },
+  },
+  {
+    id: "appstore",
+    label: "App Store",
+    Icon: AppStoreImageIcon,
+    action: { type: "window", windowId: "appstore" },
   },
   {
     id: "vscode",

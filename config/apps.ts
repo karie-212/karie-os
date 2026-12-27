@@ -1,4 +1,5 @@
 import { AboutApp } from "@/components/apps/AboutApp";
+import { AppStoreApp } from "@/components/apps/AppStoreApp";
 import { ClaudeApp } from "@/components/apps/ClaudeApp";
 import { ContactApp } from "@/components/apps/ContactApp";
 import { DockerApp } from "@/components/apps/DockerApp";
@@ -10,6 +11,7 @@ import { VsCodeApp } from "@/components/apps/VsCodeApp";
 import { WorkApp } from "@/components/apps/WorkApp";
 import { ZedApp } from "@/components/apps/ZedApp";
 import {
+  AppStoreImageIcon,
   CalendarImageIcon,
   ClaudeImageIcon,
   ContactIcon,
@@ -70,6 +72,16 @@ export const APPS: Record<WindowId, AppDefinition> = {
     showInMenuBar: true,
     showOnMobile: true,
     Component: ContactApp,
+  },
+  appstore: {
+    id: "appstore",
+    title: "APP STORE",
+    shortLabel: "App Store",
+    chrome: "default",
+    geometry: { width: 900, height: 590, offsetX: 10, offsetY: -10 },
+    Icon: AppStoreImageIcon,
+    showOnMobile: true,
+    Component: AppStoreApp,
   },
   terminal: {
     id: "terminal",
