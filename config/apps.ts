@@ -6,6 +6,7 @@ import { DockerApp } from "@/components/apps/DockerApp";
 import { ForkApp } from "@/components/apps/ForkApp";
 import { OrcaApp } from "@/components/apps/OrcaApp";
 import { ProcessApp } from "@/components/apps/ProcessApp";
+import { SoundCloudApp } from "@/components/apps/SoundCloudApp";
 import { TerminalApp } from "@/components/apps/TerminalApp";
 import { VsCodeApp } from "@/components/apps/VsCodeApp";
 import { WorkApp } from "@/components/apps/WorkApp";
@@ -19,6 +20,7 @@ import {
   FinderImageIcon,
   ForkImageIcon,
   OrcaImageIcon,
+  SoundCloudImageIcon,
   TerminalImageIcon,
   VSCodeImageIcon,
   ZedImageIcon,
@@ -152,6 +154,16 @@ export const APPS: Record<WindowId, AppDefinition> = {
     Icon: ForkImageIcon,
     showOnMobile: true,
     Component: ForkApp,
+  },
+  soundcloud: {
+    id: "soundcloud",
+    title: "SOUNDCLOUD",
+    shortLabel: "SoundCloud",
+    chrome: "dark",
+    geometry: { width: 620, height: 540, offsetX: 35, offsetY: 15 },
+    Icon: SoundCloudImageIcon,
+    showOnMobile: true,
+    Component: SoundCloudApp,
   },
 };
 

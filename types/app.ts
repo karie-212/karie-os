@@ -12,7 +12,8 @@ export type WindowId =
   | "orca"
   | "docker"
   | "claude"
-  | "fork";
+  | "fork"
+  | "soundcloud";
 
 export type WindowChrome = "default" | "dark";
 

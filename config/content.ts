@@ -11,12 +11,14 @@ export const SOCIAL = {
   tiktok: "user1220620600212",
   instagram: "karie",
   github: "karie-212",
+  soundcloud: "karietran",
   email: "karie@example.com",
 };
 
 export const TIKTOK_URL = `https://www.tiktok.com/@${SOCIAL.tiktok}`;
 export const GITHUB_URL = `https://github.com/${SOCIAL.github}`;
 export const INSTAGRAM_URL = `https://instagram.com/${SOCIAL.instagram}`;
+export const SOUNDCLOUD_URL = `https://soundcloud.com/${SOCIAL.soundcloud}/sets/c-nghe-thoiii-h-h`;
 export const EMAIL_URL = `mailto:${SOCIAL.email}`;
 
 export const PROJECTS: Project[] = [];

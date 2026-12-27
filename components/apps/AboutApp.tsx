@@ -16,10 +16,6 @@ export function AboutApp() {
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Backend Developer
           </p>
-          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Open to backend architecture &amp; product builds
-          </span>
         </div>
       </div>
 

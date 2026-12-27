@@ -58,6 +58,10 @@ export function SpotifyImageIcon() {
   return <IconImage src="/spotify-icon.png" alt="Spotify" padding="4%" />;
 }
 
+export function SoundCloudImageIcon() {
+  return <IconImage src="/soundcloud-icon.svg" alt="SoundCloud" />;
+}
+
 export function SettingsImageIcon() {
   return <IconImage src="/settings-icon.png" alt="Settings" scale={1.25} />;
 }

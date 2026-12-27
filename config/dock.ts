@@ -13,6 +13,7 @@ import {
   PhotosImageIcon,
   SafariImageIcon,
   SettingsImageIcon,
+  SoundCloudImageIcon,
   SpotifyImageIcon,
   TelegramImageIcon,
   TerminalImageIcon,
@@ -138,6 +139,12 @@ export const DESKTOP_DOCK_ITEMS: DockItemConfig[] = [
       type: "toast",
       message: "Currently listening to lo-fi coding beats",
     },
+  },
+  {
+    id: "soundcloud",
+    label: "SoundCloud",
+    Icon: SoundCloudImageIcon,
+    action: { type: "window", windowId: "soundcloud" },
   },
   {
     id: "settings",
