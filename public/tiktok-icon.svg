@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="tiktok-bg" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1c1d22" />
+      <stop offset="100%" stop-color="#09090c" />
+    </linearGradient>
+    <linearGradient id="tiktok-sheen" x1="64" y1="6" x2="64" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#tiktok-bg)" />
+  <rect x="6" y="6" width="116" height="54" rx="26" fill="url(#tiktok-sheen)" />
+  <g transform="translate(-3 -3)">
+    <path
+      d="M73 32V76.5C73 84.508 66.508 91 58.5 91C50.492 91 44 84.508 44 76.5C44 68.492 50.492 62 58.5 62C60.12 62 61.678 62.266 63.133 62.756V51.4C61.635 51.137 60.085 51 58.5 51C44.417 51 33 62.417 33 76.5C33 90.583 44.417 102 58.5 102C72.583 102 84 90.583 84 76.5V52.8C88.9 56.35 94.9 58.4 101.4 58.4V47.3C92.4 47.3 84.9 40.6 84 32H73Z"
+      fill="#25f4ee"
+    />
+  </g>
+  <g transform="translate(3 3)">
+    <path
+      d="M73 32V76.5C73 84.508 66.508 91 58.5 91C50.492 91 44 84.508 44 76.5C44 68.492 50.492 62 58.5 62C60.12 62 61.678 62.266 63.133 62.756V51.4C61.635 51.137 60.085 51 58.5 51C44.417 51 33 62.417 33 76.5C33 90.583 44.417 102 58.5 102C72.583 102 84 90.583 84 76.5V52.8C88.9 56.35 94.9 58.4 101.4 58.4V47.3C92.4 47.3 84.9 40.6 84 32H73Z"
+      fill="#fe2c55"
+    />
+  </g>
+  <path
+    d="M73 32V76.5C73 84.508 66.508 91 58.5 91C50.492 91 44 84.508 44 76.5C44 68.492 50.492 62 58.5 62C60.12 62 61.678 62.266 63.133 62.756V51.4C61.635 51.137 60.085 51 58.5 51C44.417 51 33 62.417 33 76.5C33 90.583 44.417 102 58.5 102C72.583 102 84 90.583 84 76.5V52.8C88.9 56.35 94.9 58.4 101.4 58.4V47.3C92.4 47.3 84.9 40.6 84 32H73Z"
+    fill="#ffffff"
+  />
+</svg>
