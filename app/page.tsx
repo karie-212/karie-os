@@ -8,7 +8,7 @@ import { WindowsLayer } from "@/components/window/WindowsLayer";
 
 export default function Home() {
   return (
-    <main className="relative isolate h-screen w-full overflow-hidden">
+    <main className="relative isolate h-dvh w-full overflow-hidden">
       <Wallpaper />
       <MenuBar />
 

@@ -16,8 +16,8 @@ export function MobileDock() {
   };
 
   return (
-    <div className="px-6 pb-2">
-      <div className="flex items-center justify-around rounded-[26px] border border-white/40 bg-white/60 px-4 py-2.5 shadow-lg backdrop-blur-2xl dark:border-white/10 dark:bg-neutral-800/60">
+    <div className="px-5 pb-2 pt-1">
+      <div className="flex items-center justify-around rounded-[26px] border border-white/15 bg-neutral-900/65 px-4 py-2.5 shadow-xl shadow-black/40 backdrop-blur-2xl">
         {MOBILE_DOCK_ITEMS.map((item) => {
           const Icon = item.Icon;
           return (
@@ -25,7 +25,7 @@ export function MobileDock() {
               key={item.id}
               onClick={() => handleAction(item.action)}
               aria-label={item.label}
-              className="h-12 w-12 shadow active:scale-95"
+              className="h-12 w-12 drop-shadow-md transition active:scale-95"
             >
               <Icon />
             </button>

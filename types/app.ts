@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import type { LucideIcon } from "lucide-react";
 
 export type WindowId =
   | "about"
@@ -29,8 +28,7 @@ export interface AppDefinition {
   shortLabel: string;
   chrome: WindowChrome;
   geometry: WindowGeometry;
-  mobileIcon: LucideIcon;
-  mobileGradient: string;
+  Icon: ComponentType;
   badge?: number;
   showInMenuBar?: boolean;
   showOnMobile?: boolean;
