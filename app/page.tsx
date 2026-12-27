@@ -1,0 +1,25 @@
+import { DesktopHero } from "@/components/desktop/DesktopHero";
+import { Dock } from "@/components/desktop/Dock";
+import { MenuBar } from "@/components/desktop/MenuBar";
+import { Wallpaper } from "@/components/desktop/Wallpaper";
+import { MobileHome } from "@/components/mobile/MobileHome";
+import { WindowsBackdrop } from "@/components/window/WindowsBackdrop";
+import { WindowsLayer } from "@/components/window/WindowsLayer";
+
+export default function Home() {
+  return (
+    <main className="relative isolate h-screen w-full overflow-hidden">
+      <Wallpaper />
+      <MenuBar />
+
+      <div className="relative z-10 h-full w-full md:pt-8">
+        <DesktopHero />
+        <MobileHome />
+      </div>
+
+      <Dock />
+      <WindowsBackdrop />
+      <WindowsLayer />
+    </main>
+  );
+}
