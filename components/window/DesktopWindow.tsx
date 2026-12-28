@@ -1,10 +1,56 @@
 "use client";
 
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import type { ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { WINDOW_SPRING } from "@/lib/constants";
 import type { AppDefinition } from "@/types/app";
+
+const TitlebarSlotContext = createContext<HTMLDivElement | null>(null);
+
+export function WindowTitlebarActions({ children }: { children: ReactNode }) {
+  const slot = useContext(TitlebarSlotContext);
+  if (!slot) return null;
+  return createPortal(children, slot);
+}
+
+interface TitlebarIconButtonProps {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+export function TitlebarIconButton({
+  label,
+  active,
+  onClick,
+  children,
+}: TitlebarIconButtonProps) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "flex h-6 w-6 items-center justify-center rounded-md transition",
+        active
+          ? "bg-white/[0.12] text-neutral-100"
+          : "text-neutral-500 hover:bg-white/[0.07] hover:text-neutral-200"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 interface DesktopWindowProps {
   app: AppDefinition;
@@ -24,6 +70,7 @@ export function DesktopWindow({
   children,
 }: DesktopWindowProps) {
   const dragControls = useDragControls();
+  const [titlebarSlot, setTitlebarSlot] = useState<HTMLDivElement | null>(null);
   const isDark = app.chrome === "dark";
   const { width, height, offsetX, offsetY } = app.geometry;
   const clampedWidth = `min(${width}px, calc(100vw - 2rem))`;
@@ -66,7 +113,7 @@ export function DesktopWindow({
               dragControls.start(event);
             }}
             className={cn(
-              "relative flex h-10 shrink-0 cursor-default items-center border-b px-4",
+              "relative flex h-10 shrink-0 cursor-default items-center justify-between border-b px-4",
               isDark
                 ? "border-white/10 bg-[#1f1f22]"
                 : "border-black/10 bg-[#e4e0d5] dark:border-white/10 dark:bg-[#33312c]"
@@ -92,8 +139,15 @@ export function DesktopWindow({
             >
               {app.title}
             </span>
+            <div
+              ref={setTitlebarSlot}
+              onPointerDown={(event) => event.stopPropagation()}
+              className="flex items-center gap-1"
+            />
           </div>
-          <div className="min-h-0 flex-1">{children}</div>
+          <TitlebarSlotContext.Provider value={titlebarSlot}>
+            <div className="min-h-0 flex-1">{children}</div>
+          </TitlebarSlotContext.Provider>
         </motion.div>
       )}
     </AnimatePresence>
