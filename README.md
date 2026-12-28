@@ -2,6 +2,8 @@
 
 # Karie OS
 
+**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh.md)
+
 Personal backend developer portfolio styled as a macOS & iOS desktop UI.
 
 Built with Next.js static export, featuring simulated macOS windows, a magnified Dock, desktop stacks, live widgets, and an embedded SoundCloud playlist.
@@ -21,7 +23,7 @@ Built with Next.js static export, featuring simulated macOS windows, a magnified
 
 Karie OS is my personal backend developer portfolio wrapped in a macOS &amp; iOS interface. Portfolio views and the embedded SoundCloud player are interactive, while the developer tool windows (`VS Code`, `Zed`, `Orca ADE`, `Terminal`, `Docker`, `Claude`, `Fork`, `App Store`) are simulated UI mockups showcasing my stack - not real working desktop applications.
 
-<p align="center"><b>13</b> macOS windows · <b>21</b> Dock items · <b>14</b> desktop icons · <b>Static</b> export</p>
+<p align="center"><b>15</b> macOS windows · <b>21</b> Dock items · <b>14</b> desktop icons · <b>Static</b> export</p>
 
 <table>
 <tr>
@@ -85,7 +87,7 @@ npx serve out
 ## What's inside
 
 <details>
-<summary><b>Desktop Shell &amp; Widgets</b> · Menu Bar, Desktop Icons, Stacks, Calendar, Analog Clock, Dock, Photos</summary>
+<summary><b>Desktop Shell &amp; Widgets</b> · Menu Bar, Desktop Icons, Stacks, Calendar Widget, Analog Clock, Dock</summary>
 <br>
 
 *Interactive macOS desktop shell (`>= 768px`).*
@@ -94,20 +96,21 @@ npx serve out
 - **Desktop Icons &amp; Stacks** - 14 draggable icons persisted in `localStorage`, right-click context menu, sorting, and collapsible Stacks (`Portfolio`, `Workspace`, `Misc`).
 - **Live Widgets** - Monthly calendar highlighting the current date and a real-time SVG analog clock.
 - **Magnified Dock** - 21 items with cursor-proximity spring magnification, running-window indicator dots, and responsive sizing across desktop breakpoints.
-- **Photos Lightbox** - Centered modal dialog (`Photos - Recent Work`) triggered from the Dock to preview project snapshots.
 
 </details>
 
 <details>
-<summary><b>Portfolio Windows</b> · About Me, Work, Process &amp; Pricing, Contact</summary>
+<summary><b>Portfolio Windows</b> · About Me, Work, Process &amp; Pricing, Contact, Calendar, Photos</summary>
 <br>
 
 *Interactive portfolio views.*
 
-- **About Me** - Avatar, backend engineering bio, system specs table, focus areas, and legal links.
+- **About Me** - Clean profile card with avatar, concise backend developer bio, key details table, and legal links.
 - **Work (Finder)** - Category filters (`All projects`, `APIs & Services`, `Systems & Data`, `Developer Tools`), shortcuts to other portfolio windows, and GitHub link.
 - **Process &amp; Pricing** - `Workflow` and `Pricing` tabs with an interactive 5-step delivery stepper (`Discovery` -> `Launch & Handover`), handover deliverables, and starting price tiers.
-- **Contact (AirDrop)** - Project brief hints, external links (TikTok, Instagram, Email), and an animated AirDrop radar around my avatar.
+- **Contact** - Clean macOS Contacts card with quick Email and Copy actions, direct channels (Email, GitHub, TikTok, Instagram), and project brief hints.
+- **Calendar** - Interactive macOS Calendar with month navigation, mini sidebar calendar, category filters, and daily schedule preview.
+- **Photos** - macOS Photos window with Library/Favorites/Albums sidebar, thumbnail density toggle, favorite heart pinning, and photo detail view.
 
 </details>
 
@@ -146,7 +149,7 @@ npx serve out
 
 *Responsive mobile layout (`< 768px`) and standalone static pages.*
 
-- **iOS Home Screen** - Status bar, availability pill, dismissible desktop hint, 4-column icon grid for all 13 windows, and bottom dock.
+- **iOS Home Screen** - Status bar, availability pill, dismissible desktop hint, 4-column icon grid for all 15 windows, and bottom dock.
 - **Swipeable Sheets** - Every window adapts automatically into a spring bottom sheet with drag-to-dismiss.
 - **Static Routes** - Standalone `/privacy` and `/terms` pages linked across desktop and mobile.
 
@@ -169,14 +172,14 @@ flowchart LR
   end
 
   subgraph windows["Window System"]
-    layer["WindowsLayer + PhotosLightbox"]
+    layer["WindowsLayer"]
     frame["WindowFrame"]
     dwin["DesktopWindow"]
     msheet["MobileSheet"]
   end
 
   subgraph registry["Typed Config Registry"]
-    apps["config/apps.ts (13 Windows)"]
+    apps["config/apps.ts (15 Windows)"]
     dockcfg["config/dock.ts (21 Dock Items)"]
     iconcfg["config/desktop-icons.ts (14 Icons)"]
     content["config/content.ts (Copy & Links)"]
@@ -215,8 +218,8 @@ karie-os/
 │   ├── page.tsx            # Main desktop and mobile shell entry
 │   └── providers.tsx       # Root context provider wrapper
 ├── components/
-│   ├── apps/               # 13 window UIs (portfolio, simulated dev tools, SoundCloud)
-│   ├── desktop/            # MenuBar, DesktopHero, DesktopWidgets, Dock, FolderIcon, PhotosLightbox, Wallpaper
+│   ├── apps/               # 15 window UIs (portfolio, calendar, photos, simulated dev tools, SoundCloud)
+│   ├── desktop/            # MenuBar, DesktopHero, DesktopWidgets, Dock, FolderIcon, Wallpaper
 │   ├── icons/              # AppIcons, Avatar, IconImage, SystemIcon
 │   ├── mobile/             # StatusBar, MobileHome, MobileDock, AppIcon, HomeIndicator
 │   └── window/             # DesktopWindow, MobileSheet, WindowFrame, WindowsBackdrop, WindowsLayer
