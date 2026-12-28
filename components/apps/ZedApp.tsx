@@ -1,7 +1,11 @@
 "use client";
 
-import { ChevronRight, GitBranch, PanelLeft } from "lucide-react";
+import { ChevronRight, GitBranch, PanelBottom, PanelLeft } from "lucide-react";
 import { useState } from "react";
+import {
+  TitlebarIconButton,
+  WindowTitlebarActions,
+} from "@/components/window/DesktopWindow";
 import { cn } from "@/lib/cn";
 
 interface ZedFile {
@@ -81,22 +85,32 @@ const ZED_FILES: ZedFile[] = [
 export function ZedApp() {
   const [activePath, setActivePath] = useState(ZED_FILES[0].path);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const activeFile =
     ZED_FILES.find((file) => file.path === activePath) ?? ZED_FILES[0];
 
   return (
     <div className="flex h-full flex-col bg-[#1b1d23] text-neutral-200">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#17191e] px-3 text-xs text-neutral-400">
+      <WindowTitlebarActions>
+        <TitlebarIconButton
+          label="Toggle Project Panel"
+          active={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <PanelLeft className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Diagnostics Panel"
+          active={panelOpen}
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          <PanelBottom className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+      </WindowTitlebarActions>
+
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#17191e] px-3.5 text-xs text-neutral-400">
         <div className="flex min-w-0 items-center gap-1.5">
-          <button
-            type="button"
-            aria-label={sidebarOpen ? "Collapse project panel" : "Expand project panel"}
-            onClick={() => setSidebarOpen((open) => !open)}
-            className="hidden rounded p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 sm:inline-flex"
-          >
-            <PanelLeft className="h-3.5 w-3.5" />
-          </button>
           <span className="text-neutral-300">karie-os</span>
           {activeFile.segments.map((segment, index) => (
             <span key={segment} className="flex items-center gap-1.5">
@@ -149,18 +163,31 @@ export function ZedApp() {
           </aside>
         )}
 
-        <div className="thin-scrollbar flex-1 overflow-auto px-2 py-3 font-mono text-xs leading-6">
-          {activeFile.lines.map((line, index) => (
-            <div
-              key={index}
-              className="flex gap-4 rounded px-2 hover:bg-white/[0.03]"
-            >
-              <span className="w-6 shrink-0 select-none text-right tabular-nums text-neutral-600">
-                {index + 1}
-              </span>
-              <span className="whitespace-pre text-neutral-200">{line}</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="thin-scrollbar flex-1 overflow-auto px-2 py-3 font-mono text-xs leading-6">
+            {activeFile.lines.map((line, index) => (
+              <div
+                key={index}
+                className="flex gap-4 rounded px-2 hover:bg-white/[0.03]"
+              >
+                <span className="w-6 shrink-0 select-none text-right tabular-nums text-neutral-600">
+                  {index + 1}
+                </span>
+                <span className="whitespace-pre text-neutral-200">{line}</span>
+              </div>
+            ))}
+          </div>
+
+          {panelOpen && (
+            <div className="h-32 shrink-0 border-t border-white/[0.08] bg-[#17191e] px-4 py-2.5 font-mono text-xs">
+              <p className="mb-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
+                Diagnostics
+              </p>
+              <p className="text-[11.5px] text-emerald-400">
+                0 errors · 0 warnings across {activeFile.path}
+              </p>
             </div>
-          ))}
+          )}
         </div>
       </div>
 

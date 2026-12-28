@@ -1,7 +1,11 @@
 "use client";
 
-import { GitBranch, PanelLeft } from "lucide-react";
+import { GitBranch, PanelBottom, PanelLeft } from "lucide-react";
 import { useState } from "react";
+import {
+  TitlebarIconButton,
+  WindowTitlebarActions,
+} from "@/components/window/DesktopWindow";
 import { cn } from "@/lib/cn";
 
 type ForkView = "commits" | "changes";
@@ -18,51 +22,45 @@ interface CommitEntry {
 
 const COMMITS: CommitEntry[] = [
   {
-    hash: "24bc251",
-    message: "docs: redesign README with desktop preview",
+    hash: "48aafaf",
+    message: "feat(apps): replace SoundCloud iframe with custom dark macOS player",
     branch: "HEAD -> main",
     author: "Karie",
-    date: "Dec 27",
+    date: "Dec 29",
     dotClass: "bg-sky-400",
-    files: [
-      { status: "M", path: "README.md" },
-      { status: "A", path: "docs/screenshots/desktop.webp" },
-    ],
+    files: [{ status: "M", path: "components/apps/SoundCloudApp.tsx" }],
   },
   {
-    hash: "315dc91",
-    message: "feat(apps): add SoundCloud playlist window",
+    hash: "b83c14b",
+    message: "docs(readme): update studio annotated cover screenshot",
     branch: "origin/main",
     author: "Karie",
-    date: "Dec 27",
+    date: "Dec 28",
     dotClass: "bg-emerald-400",
-    files: [
-      { status: "A", path: "components/apps/SoundCloudApp.tsx" },
-      { status: "A", path: "public/soundcloud-icon.svg" },
-      { status: "M", path: "config/dock.ts" },
-    ],
+    files: [{ status: "M", path: "docs/screenshots/desktop.webp" }],
   },
   {
-    hash: "64a1cd7",
-    message: "feat(apps): add macOS App Store window and Dock integration",
+    hash: "7ecbb6d",
+    message: "docs(readme): add Vietnamese and Chinese translations",
     author: "Karie",
-    date: "Dec 26",
+    date: "Dec 28",
     dotClass: "bg-violet-400",
     files: [
-      { status: "A", path: "components/apps/AppStoreApp.tsx" },
-      { status: "M", path: "config/apps.ts" },
+      { status: "M", path: "README.md" },
+      { status: "A", path: "README.vi.md" },
+      { status: "A", path: "README.zh.md" },
     ],
   },
   {
-    hash: "72a2546",
-    message: "feat(shell): add macOS desktop, widgets, stacks, and dock",
+    hash: "b8b1ecd",
+    message: "feat(apps): redesign About & Contact cards and add Calendar & Photos",
     author: "Karie",
-    date: "Dec 25",
+    date: "Dec 28",
     dotClass: "bg-neutral-400",
     files: [
-      { status: "A", path: "components/desktop/DesktopHero.tsx" },
-      { status: "A", path: "components/desktop/DesktopWidgets.tsx" },
-      { status: "A", path: "components/desktop/Dock.tsx" },
+      { status: "A", path: "components/apps/CalendarApp.tsx" },
+      { status: "A", path: "components/apps/PhotosApp.tsx" },
+      { status: "M", path: "components/apps/ContactApp.tsx" },
     ],
   },
 ];
@@ -76,25 +74,33 @@ export function ForkApp() {
   const [view, setView] = useState<ForkView>("commits");
   const [selectedHash, setSelectedHash] = useState(COMMITS[0].hash);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(true);
 
   const selectedCommit =
     COMMITS.find((commit) => commit.hash === selectedHash) ?? COMMITS[0];
 
   return (
     <div className="flex h-full bg-[#181b22] text-neutral-200">
+      <WindowTitlebarActions>
+        <TitlebarIconButton
+          label="Toggle Repository Sidebar"
+          active={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <PanelLeft className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Commit Inspector"
+          active={detailsOpen}
+          onClick={() => setDetailsOpen((open) => !open)}
+        >
+          <PanelBottom className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+      </WindowTitlebarActions>
+
       {sidebarOpen && (
         <aside className="hidden w-52 shrink-0 flex-col border-r border-white/[0.08] bg-[#14171d] p-3 text-xs sm:flex">
-          <div className="mb-3 flex items-center justify-between px-1.5">
-            <span className="font-semibold text-neutral-100">karie-os</span>
-            <button
-              type="button"
-              aria-label="Collapse sidebar"
-              onClick={() => setSidebarOpen(false)}
-              className="rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
-            >
-              <PanelLeft className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <p className="mb-3 px-1.5 font-semibold text-neutral-100">karie-os</p>
 
           <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
             Workspace
@@ -156,21 +162,9 @@ export function ForkApp() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#14171d] px-4 text-xs text-neutral-400">
-          <div className="flex items-center gap-2">
-            {!sidebarOpen && (
-              <button
-                type="button"
-                aria-label="Expand sidebar"
-                onClick={() => setSidebarOpen(true)}
-                className="hidden rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 sm:inline-flex"
-              >
-                <PanelLeft className="h-3.5 w-3.5" />
-              </button>
-            )}
-            <span className="font-medium text-neutral-200">
-              {view === "commits" ? "All Commits" : "Local Changes"}
-            </span>
-          </div>
+          <span className="font-medium text-neutral-200">
+            {view === "commits" ? "All Commits" : "Local Changes"}
+          </span>
           <span className="font-mono text-[11px] text-neutral-500">main</span>
         </div>
 
@@ -195,9 +189,7 @@ export function ForkApp() {
                     onClick={() => setSelectedHash(commit.hash)}
                     className={cn(
                       "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition",
-                      selected
-                        ? "bg-sky-500/15"
-                        : "hover:bg-white/[0.03]"
+                      selected ? "bg-sky-500/15" : "hover:bg-white/[0.03]"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -227,42 +219,44 @@ export function ForkApp() {
               })}
             </div>
 
-            <div className="thin-scrollbar h-40 shrink-0 overflow-auto bg-[#15181f] p-4 text-xs">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="font-medium text-neutral-100">
-                  {selectedCommit.message}
+            {detailsOpen && (
+              <div className="thin-scrollbar h-40 shrink-0 overflow-auto bg-[#15181f] p-4 text-xs">
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="font-medium text-neutral-100">
+                    {selectedCommit.message}
+                  </p>
+                  <span className="shrink-0 font-mono text-[11px] text-neutral-500">
+                    {selectedCommit.hash}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] text-neutral-500">
+                  {selectedCommit.author} · {selectedCommit.date}
                 </p>
-                <span className="shrink-0 font-mono text-[11px] text-neutral-500">
-                  {selectedCommit.hash}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[11px] text-neutral-500">
-                {selectedCommit.author} · {selectedCommit.date}
-              </p>
 
-              <ul className="mt-3 space-y-1 font-mono text-[11.5px]">
-                {selectedCommit.files.map((file) => (
-                  <li
-                    key={file.path}
-                    className="flex items-center gap-2.5 text-neutral-300"
-                  >
-                    <span
-                      className={cn(
-                        "w-3 text-center text-[10.5px] font-semibold",
-                        file.status === "A"
-                          ? "text-emerald-400"
-                          : file.status === "D"
-                            ? "text-rose-400"
-                            : "text-amber-400"
-                      )}
+                <ul className="mt-3 space-y-1 font-mono text-[11.5px]">
+                  {selectedCommit.files.map((file) => (
+                    <li
+                      key={file.path}
+                      className="flex items-center gap-2.5 text-neutral-300"
                     >
-                      {file.status}
-                    </span>
-                    <span className="truncate">{file.path}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                      <span
+                        className={cn(
+                          "w-3 text-center text-[10.5px] font-semibold",
+                          file.status === "A"
+                            ? "text-emerald-400"
+                            : file.status === "D"
+                              ? "text-rose-400"
+                              : "text-amber-400"
+                        )}
+                      >
+                        {file.status}
+                      </span>
+                      <span className="truncate">{file.path}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -1,7 +1,11 @@
 "use client";
 
-import { PanelLeft, Play, Square } from "lucide-react";
+import { PanelBottom, PanelLeft, Play, Square } from "lucide-react";
 import { useState } from "react";
+import {
+  TitlebarIconButton,
+  WindowTitlebarActions,
+} from "@/components/window/DesktopWindow";
 import { cn } from "@/lib/cn";
 
 type DockerSection = "containers" | "images" | "volumes";
@@ -37,9 +41,16 @@ const NAV_ITEMS: Array<{ id: DockerSection; label: string }> = [
   { id: "volumes", label: "Volumes" },
 ];
 
+const ENGINE_LOGS = [
+  "karie-postgres | database system is ready to accept connections",
+  "karie-redis    | Ready to accept connections tcp",
+  "karie-api      | listening on :8080 (healthcheck ok)",
+];
+
 export function DockerApp() {
   const [section, setSection] = useState<DockerSection>("containers");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [logsOpen, setLogsOpen] = useState(false);
   const [containers, setContainers] = useState(INITIAL_CONTAINERS);
 
   const runningCount = containers.filter((c) => c.running).length;
@@ -54,19 +65,26 @@ export function DockerApp() {
 
   return (
     <div className="flex h-full bg-[#15181e] text-neutral-200">
+      <WindowTitlebarActions>
+        <TitlebarIconButton
+          label="Toggle Sidebar"
+          active={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <PanelLeft className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Logs Drawer"
+          active={logsOpen}
+          onClick={() => setLogsOpen((open) => !open)}
+        >
+          <PanelBottom className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+      </WindowTitlebarActions>
+
       {sidebarOpen && (
         <aside className="hidden w-48 shrink-0 flex-col border-r border-white/[0.08] bg-[#111419] p-3 text-xs sm:flex">
-          <div className="mb-3 flex items-center justify-between px-1.5">
-            <span className="font-semibold text-neutral-100">Docker</span>
-            <button
-              type="button"
-              aria-label="Collapse sidebar"
-              onClick={() => setSidebarOpen(false)}
-              className="rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
-            >
-              <PanelLeft className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <p className="mb-3 px-1.5 font-semibold text-neutral-100">Docker</p>
 
           <ul className="space-y-0.5">
             {NAV_ITEMS.map((item) => {
@@ -108,21 +126,9 @@ export function DockerApp() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#13161c] px-4 text-xs">
-          <div className="flex items-center gap-2">
-            {!sidebarOpen && (
-              <button
-                type="button"
-                aria-label="Expand sidebar"
-                onClick={() => setSidebarOpen(true)}
-                className="hidden rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 sm:inline-flex"
-              >
-                <PanelLeft className="h-3.5 w-3.5" />
-              </button>
-            )}
-            <h1 className="font-semibold text-neutral-100">
-              {NAV_ITEMS.find((item) => item.id === section)?.label}
-            </h1>
-          </div>
+          <h1 className="font-semibold text-neutral-100">
+            {NAV_ITEMS.find((item) => item.id === section)?.label}
+          </h1>
           {section === "containers" && (
             <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
               {runningCount} running
@@ -226,6 +232,19 @@ export function DockerApp() {
             </div>
           )}
         </div>
+
+        {logsOpen && (
+          <div className="h-32 shrink-0 border-t border-white/[0.08] bg-[#111419] px-4 py-2.5 font-mono text-[11.5px] leading-5">
+            <p className="mb-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
+              Compose Logs
+            </p>
+            {ENGINE_LOGS.map((line) => (
+              <p key={line} className="truncate text-neutral-400">
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

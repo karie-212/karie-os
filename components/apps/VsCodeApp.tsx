@@ -5,10 +5,16 @@ import {
   ChevronRight,
   Files,
   GitBranch,
+  PanelBottom,
   PanelLeft,
+  PanelRight,
   Search,
 } from "lucide-react";
 import { useState } from "react";
+import {
+  TitlebarIconButton,
+  WindowTitlebarActions,
+} from "@/components/window/DesktopWindow";
 import { cn } from "@/lib/cn";
 
 interface CodeToken {
@@ -21,6 +27,7 @@ interface EditorFile {
   name: string;
   badge: "TS" | "TSX";
   language: string;
+  symbols: string[];
   lines: CodeToken[][];
 }
 
@@ -38,6 +45,7 @@ const FILES: EditorFile[] = [
     name: "apps.ts",
     badge: "TS",
     language: "TypeScript",
+    symbols: ["APPS", "APP_LIST", "MENUBAR_APPS", "MOBILE_HOME_APPS"],
     lines: [
       [
         { text: "import type", tone: "keyword" },
@@ -111,6 +119,7 @@ const FILES: EditorFile[] = [
     name: "dock.ts",
     badge: "TS",
     language: "TypeScript",
+    symbols: ["DESKTOP_DOCK_ITEMS", "MOBILE_DOCK_ITEMS"],
     lines: [
       [
         { text: "import type", tone: "keyword" },
@@ -172,6 +181,7 @@ const FILES: EditorFile[] = [
     name: "page.tsx",
     badge: "TSX",
     language: "TypeScript JSX",
+    symbols: ["Home"],
     lines: [
       [
         { text: "import", tone: "keyword" },
@@ -224,6 +234,8 @@ const FILES: EditorFile[] = [
 export function VsCodeApp() {
   const [activePath, setActivePath] = useState(FILES[0].path);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [folderOpen, setFolderOpen] = useState(true);
 
   const activeFile =
@@ -231,6 +243,30 @@ export function VsCodeApp() {
 
   return (
     <div className="flex h-full flex-col bg-[#1e1e1e] text-neutral-200">
+      <WindowTitlebarActions>
+        <TitlebarIconButton
+          label="Toggle Primary Side Bar"
+          active={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <PanelLeft className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Panel"
+          active={panelOpen}
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          <PanelBottom className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Secondary Side Bar"
+          active={outlineOpen}
+          onClick={() => setOutlineOpen((open) => !open)}
+        >
+          <PanelRight className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+      </WindowTitlebarActions>
+
       <div className="flex min-h-0 flex-1">
         <div className="flex w-11 shrink-0 flex-col items-center gap-3 border-r border-white/[0.07] bg-[#181818] py-3 text-neutral-500">
           <button
@@ -256,18 +292,10 @@ export function VsCodeApp() {
 
         {sidebarOpen && (
           <aside className="hidden w-52 shrink-0 flex-col border-r border-white/[0.07] bg-[#252526] text-xs sm:flex">
-            <div className="flex h-9 items-center justify-between px-3">
+            <div className="flex h-9 items-center px-3">
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
                 Explorer
               </span>
-              <button
-                type="button"
-                aria-label="Collapse Explorer"
-                onClick={() => setSidebarOpen(false)}
-                className="rounded p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
-              >
-                <PanelLeft className="h-3.5 w-3.5" />
-              </button>
             </div>
 
             <div className="px-2">
@@ -369,7 +397,46 @@ export function VsCodeApp() {
               </div>
             ))}
           </div>
+
+          {panelOpen && (
+            <div className="h-36 shrink-0 border-t border-white/[0.08] bg-[#181818] px-4 py-2.5 font-mono text-xs">
+              <div className="mb-2 flex items-center gap-4 font-sans text-[10.5px] font-semibold uppercase tracking-wider">
+                <span className="border-b border-[#007acc] pb-0.5 text-neutral-100">
+                  Terminal
+                </span>
+                <span className="text-neutral-500">Problems (0)</span>
+                <span className="text-neutral-500">Output</span>
+              </div>
+              <div className="space-y-1 text-[11.5px] text-neutral-400">
+                <p>
+                  <span className="text-emerald-400">karie@macbook</span>{" "}
+                  karie-os % npx tsc --noEmit &amp;&amp; npm run lint
+                </p>
+                <p className="text-neutral-300">
+                  ✓ TypeScript and ESLint passed with 0 errors
+                </p>
+              </div>
+            </div>
+          )}
         </div>
+
+        {outlineOpen && (
+          <aside className="hidden w-48 shrink-0 flex-col border-l border-white/[0.07] bg-[#252526] p-3 text-xs lg:flex">
+            <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
+              Outline
+            </p>
+            <ul className="space-y-1 font-mono text-[11.5px]">
+              {activeFile.symbols.map((symbol) => (
+                <li
+                  key={symbol}
+                  className="truncate rounded px-2 py-1 text-neutral-300 hover:bg-white/[0.05]"
+                >
+                  {symbol}
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
       </div>
 
       <div className="flex h-6 shrink-0 items-center justify-between bg-[#007acc] px-3 text-[11px] text-white">

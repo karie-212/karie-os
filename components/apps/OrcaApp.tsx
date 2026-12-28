@@ -1,12 +1,17 @@
 "use client";
 
-import { PanelLeft } from "lucide-react";
+import { PanelBottom, PanelLeft, PanelRight } from "lucide-react";
 import { useState } from "react";
+import {
+  TitlebarIconButton,
+  WindowTitlebarActions,
+} from "@/components/window/DesktopWindow";
 import { cn } from "@/lib/cn";
 
 interface WorktreeItem {
   id: string;
   name: string;
+  base: string;
   agent: string;
   status: string;
   dotClass: string;
@@ -18,6 +23,7 @@ const WORKTREES: WorktreeItem[] = [
   {
     id: "wt-ui",
     name: "wt/macos-apps",
+    base: "main",
     agent: "Claude Code",
     status: "Running",
     dotClass: "bg-emerald-400",
@@ -37,6 +43,7 @@ const WORKTREES: WorktreeItem[] = [
   {
     id: "wt-docs",
     name: "wt/readme-i18n",
+    base: "main",
     agent: "Codex CLI",
     status: "Ready",
     dotClass: "bg-sky-400",
@@ -55,12 +62,13 @@ const WORKTREES: WorktreeItem[] = [
   {
     id: "main",
     name: "main",
+    base: "origin/main",
     agent: "Idle",
     status: "Clean",
     dotClass: "bg-neutral-500",
     logs: [
       "$ git log -1 --oneline",
-      "24bc251 docs: redesign README with desktop preview",
+      "48aafaf feat(apps): replace SoundCloud iframe with custom dark macOS player",
       "status: up to date with origin/main",
     ],
     diffs: [],
@@ -70,27 +78,45 @@ const WORKTREES: WorktreeItem[] = [
 export function OrcaApp() {
   const [activeId, setActiveId] = useState(WORKTREES[0].id);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [diffOpen, setDiffOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
 
   const active =
     WORKTREES.find((item) => item.id === activeId) ?? WORKTREES[0];
+  const totalAdded = active.diffs.reduce((sum, item) => sum + item.added, 0);
+  const totalRemoved = active.diffs.reduce((sum, item) => sum + item.removed, 0);
 
   return (
     <div className="flex h-full bg-[#141518] text-neutral-200">
+      <WindowTitlebarActions>
+        <TitlebarIconButton
+          label="Toggle Worktrees Sidebar"
+          active={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <PanelLeft className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Changed Files Panel"
+          active={diffOpen}
+          onClick={() => setDiffOpen((open) => !open)}
+        >
+          <PanelBottom className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+        <TitlebarIconButton
+          label="Toggle Inspector Panel"
+          active={inspectorOpen}
+          onClick={() => setInspectorOpen((open) => !open)}
+        >
+          <PanelRight className="h-3.5 w-3.5" />
+        </TitlebarIconButton>
+      </WindowTitlebarActions>
+
       {sidebarOpen && (
-        <aside className="hidden w-56 shrink-0 flex-col border-r border-white/[0.08] bg-[#181a1f] p-3 text-xs sm:flex">
-          <div className="mb-3 flex items-center justify-between px-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-              Worktrees
-            </span>
-            <button
-              type="button"
-              aria-label="Collapse worktrees sidebar"
-              onClick={() => setSidebarOpen(false)}
-              className="rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
-            >
-              <PanelLeft className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <aside className="hidden w-52 shrink-0 flex-col border-r border-white/[0.08] bg-[#181a1f] p-3 text-xs sm:flex">
+          <p className="mb-2.5 px-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
+            Worktrees
+          </p>
 
           <div className="space-y-1">
             {WORKTREES.map((wt) => {
@@ -128,16 +154,6 @@ export function OrcaApp() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#17191e] px-4 text-xs">
           <div className="flex min-w-0 items-center gap-2">
-            {!sidebarOpen && (
-              <button
-                type="button"
-                aria-label="Expand worktrees sidebar"
-                onClick={() => setSidebarOpen(true)}
-                className="hidden rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 sm:inline-flex"
-              >
-                <PanelLeft className="h-3.5 w-3.5" />
-              </button>
-            )}
             <span className="truncate font-mono text-neutral-200">
               {active.name}
             </span>
@@ -170,44 +186,79 @@ export function OrcaApp() {
             </div>
           </div>
 
-          <div className="thin-scrollbar h-44 shrink-0 overflow-auto bg-[#16181d] p-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
-                Changed Files
-              </span>
-              <span className="text-[11px] text-neutral-500">
-                {active.diffs.length}{" "}
-                {active.diffs.length === 1 ? "file" : "files"}
-              </span>
-            </div>
-
-            {active.diffs.length === 0 ? (
-              <p className="text-xs text-neutral-500">
-                Working tree is clean.
-              </p>
-            ) : (
-              <div className="space-y-1.5 font-mono text-xs">
-                {active.diffs.map((item) => (
-                  <div
-                    key={item.path}
-                    className="flex items-center justify-between gap-4 rounded-md px-2 py-1 hover:bg-white/[0.03]"
-                  >
-                    <span className="truncate text-neutral-300">
-                      {item.path}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2 text-[11px] tabular-nums">
-                      <span className="text-emerald-400">+{item.added}</span>
-                      {item.removed > 0 && (
-                        <span className="text-rose-400">-{item.removed}</span>
-                      )}
-                    </span>
-                  </div>
-                ))}
+          {diffOpen && (
+            <div className="thin-scrollbar h-44 shrink-0 overflow-auto bg-[#16181d] p-4">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
+                  Changed Files
+                </span>
+                <span className="text-[11px] text-neutral-500">
+                  {active.diffs.length}{" "}
+                  {active.diffs.length === 1 ? "file" : "files"}
+                </span>
               </div>
-            )}
-          </div>
+
+              {active.diffs.length === 0 ? (
+                <p className="text-xs text-neutral-500">
+                  Working tree is clean.
+                </p>
+              ) : (
+                <div className="space-y-1.5 font-mono text-xs">
+                  {active.diffs.map((item) => (
+                    <div
+                      key={item.path}
+                      className="flex items-center justify-between gap-4 rounded-md px-2 py-1 hover:bg-white/[0.03]"
+                    >
+                      <span className="truncate text-neutral-300">
+                        {item.path}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2 text-[11px] tabular-nums">
+                        <span className="text-emerald-400">+{item.added}</span>
+                        {item.removed > 0 && (
+                          <span className="text-rose-400">-{item.removed}</span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      {inspectorOpen && (
+        <aside className="hidden w-52 shrink-0 flex-col border-l border-white/[0.08] bg-[#181a1f] p-3.5 text-xs lg:flex">
+          <p className="mb-3 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
+            Inspector
+          </p>
+          <dl className="space-y-2.5">
+            <div>
+              <dt className="text-[11px] text-neutral-500">Branch</dt>
+              <dd className="mt-0.5 truncate font-mono text-neutral-200">
+                {active.name}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-neutral-500">Base</dt>
+              <dd className="mt-0.5 font-mono text-neutral-300">
+                {active.base}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-neutral-500">Agent</dt>
+              <dd className="mt-0.5 text-neutral-200">{active.agent}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-neutral-500">Diff Summary</dt>
+              <dd className="mt-0.5 flex items-center gap-2 font-mono text-[11.5px] tabular-nums">
+                <span className="text-emerald-400">+{totalAdded}</span>
+                <span className="text-rose-400">-{totalRemoved}</span>
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      )}
     </div>
   );
 }
