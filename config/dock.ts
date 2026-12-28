@@ -153,14 +153,17 @@ export const DESKTOP_DOCK_ITEMS: DockItemConfig[] = [
     dividerBefore: true,
     action: {
       type: "toast",
-      message: "System Settings - not implemented yet",
+      message: "Already tuned for production - nothing to tweak",
     },
   },
   {
     id: "trash",
     label: "Trash",
     Icon: TrashImageIcon,
-    action: { type: "toast", message: "It's empty... for now" },
+    action: {
+      type: "toast",
+      message: "Full of abandoned side projects and Friday hotfixes",
+    },
   },
 ];
 
