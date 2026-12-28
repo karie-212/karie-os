@@ -7,7 +7,7 @@ import {
   Database,
   FolderOpen,
   LayoutGrid,
-  Radar,
+  Mail,
   Server,
   UserRound,
   Wrench,
@@ -30,7 +30,7 @@ const CATEGORIES: Array<{ label: string; value: FilterValue; icon: typeof Server
 const SYSTEM_SHORTCUTS: Array<{ id: WindowId; label: string; icon: typeof UserRound }> = [
   { id: "about", label: "About Me", icon: UserRound },
   { id: "process", label: "Process & Pricing", icon: Banknote },
-  { id: "contact", label: "Contact", icon: Radar },
+  { id: "contact", label: "Contact", icon: Mail },
 ];
 
 export function WorkApp() {

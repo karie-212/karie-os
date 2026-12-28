@@ -106,6 +106,6 @@ export const DESKTOP_ICONS: DesktopIconConfig[] = [
     label: "pics",
     group: "Misc",
     icon: FolderGlyph,
-    action: { type: "toast", message: "No pics in here yet" },
+    action: { type: "window", windowId: "photos" },
   },
 ];

@@ -30,13 +30,17 @@ export interface AboutRow {
   value: string;
 }
 
-export interface FocusArea {
+export interface PhotoItem {
+  id: string;
+  src: string;
   title: string;
-  description: string;
+  album: "Me" | "Wallpapers";
+  date: string;
+  favorite?: boolean;
 }
 
 export interface ContactLink {
-  id: "tiktok" | "instagram" | "email";
+  id: "email" | "github" | "tiktok" | "instagram";
   label: string;
   value: string;
   href: string;

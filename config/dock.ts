@@ -36,7 +36,7 @@ export const DESKTOP_DOCK_ITEMS: DockItemConfig[] = [
     id: "photos",
     label: "Photos",
     Icon: PhotosImageIcon,
-    action: { type: "photos" },
+    action: { type: "window", windowId: "photos" },
   },
   {
     id: "notes",
@@ -54,7 +54,7 @@ export const DESKTOP_DOCK_ITEMS: DockItemConfig[] = [
     id: "calendar",
     label: "Calendar",
     Icon: CalendarImageIcon,
-    action: { type: "window", windowId: "process" },
+    action: { type: "window", windowId: "calendar" },
   },
   {
     id: "appstore",

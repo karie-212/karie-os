@@ -1,4 +1,4 @@
-import { Radar } from "lucide-react";
+import { Layers, Mail } from "lucide-react";
 import { IconImage } from "./IconImage";
 import { SystemIcon } from "./SystemIcon";
 
@@ -15,9 +15,19 @@ export function FolderGlyph() {
 export function ContactIcon() {
   return (
     <SystemIcon
-      glyph={<Radar className="h-full w-full" strokeWidth={2} />}
+      glyph={<Mail className="h-full w-full" strokeWidth={2} />}
       from="#cdb0ff"
       to="#8a4fe0"
+    />
+  );
+}
+
+export function ProcessIcon() {
+  return (
+    <SystemIcon
+      glyph={<Layers className="h-full w-full" strokeWidth={2} />}
+      from="#34d399"
+      to="#059669"
     />
   );
 }

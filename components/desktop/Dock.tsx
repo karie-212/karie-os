@@ -78,7 +78,7 @@ export function Dock() {
   const isLargeScreen = useMediaQuery("(min-width: 1024px)");
   const isXlScreen = useMediaQuery("(min-width: 1280px)");
   const { showToast } = useToast();
-  const { isOpen, openWindow, photosOpen, openPhotos } = useWindowManager();
+  const { isOpen, openWindow } = useWindowManager();
 
   const baseSize = isXlScreen ? 44 : isLargeScreen ? 38 : 28;
   const maxSize = isXlScreen ? 66 : isLargeScreen ? 54 : 40;
@@ -86,7 +86,6 @@ export function Dock() {
 
   const isRunning = (action: DockAction): boolean => {
     if (action.type === "window") return isOpen(action.windowId);
-    if (action.type === "photos") return photosOpen;
     return false;
   };
 
@@ -94,9 +93,6 @@ export function Dock() {
     switch (action.type) {
       case "window":
         openWindow(action.windowId);
-        break;
-      case "photos":
-        openPhotos();
         break;
       case "external":
         window.open(action.href, "_blank", "noopener,noreferrer");

@@ -1,7 +1,7 @@
 import type {
   AboutRow,
   ContactLink,
-  FocusArea,
+  PhotoItem,
   PricingItem,
   ProcessStep,
   Project,
@@ -9,10 +9,10 @@ import type {
 
 export const SOCIAL = {
   tiktok: "user1220620600212",
-  instagram: "karie",
+  instagram: "_eirak.06",
   github: "karie-212",
   soundcloud: "karietran",
-  email: "karie@example.com",
+  email: "thaikiet519@gmail.com",
 };
 
 export const TIKTOK_URL = `https://www.tiktok.com/@${SOCIAL.tiktok}`;
@@ -104,36 +104,33 @@ export const PRICING: PricingItem[] = [
 
 export const ABOUT_ROWS: AboutRow[] = [
   { label: "Role", value: "Backend Developer" },
-  { label: "Specialization", value: "APIs, data modeling, queues, and cloud services" },
-  { label: "Work format", value: "Architecture + implementation + production launch" },
-  { label: "System", value: "KARIE" },
-  { label: "Status", value: "Available for new projects" },
-  { label: "Sleep mode", value: "Scheduled maintenance only" },
-  { label: "Memory", value: "Too many system diagrams" },
+  { label: "Focus", value: "APIs, databases & backend services" },
+  { label: "Status", value: "Available for projects" },
 ];
 
-export const ABOUT_FOCUS_AREAS: FocusArea[] = [
+export const PHOTOS: PhotoItem[] = [
   {
-    title: "Clean API Contracts",
-    description:
-      "Predictable REST, RPC, and webhook interfaces with strict validation, idempotency, and clear error responses.",
+    id: "karie-portrait",
+    src: "/tran-thai-kiet.jpg",
+    title: "Karie",
+    album: "Me",
+    date: "Dec 2026",
+    favorite: true,
   },
   {
-    title: "Data Integrity & Speed",
-    description:
-      "Thoughtful relational schemas, safe migrations, targeted indexes, and caching layers that keep latency low under load.",
-  },
-  {
-    title: "Observable Production Systems",
-    description:
-      "Structured logs, metrics, graceful shutdowns, and pragmatic architecture that stays easy to debug at 2 AM.",
+    id: "karie-os-wallpaper",
+    src: "/bg.png",
+    title: "Karie OS Wallpaper",
+    album: "Wallpapers",
+    date: "Dec 2026",
   },
 ];
 
 export const CONTACT_LINKS: ContactLink[] = [
+  { id: "email", label: "Email", value: SOCIAL.email, href: EMAIL_URL },
+  { id: "github", label: "GitHub", value: `@${SOCIAL.github}`, href: GITHUB_URL },
   { id: "tiktok", label: "TikTok", value: `@${SOCIAL.tiktok}`, href: TIKTOK_URL },
   { id: "instagram", label: "Instagram", value: `@${SOCIAL.instagram}`, href: INSTAGRAM_URL },
-  { id: "email", label: "Email", value: SOCIAL.email, href: EMAIL_URL },
 ];
 
 export const CONTACT_BRIEF_HINTS: string[] = [

@@ -1,10 +1,12 @@
 import { AboutApp } from "@/components/apps/AboutApp";
 import { AppStoreApp } from "@/components/apps/AppStoreApp";
+import { CalendarApp } from "@/components/apps/CalendarApp";
 import { ClaudeApp } from "@/components/apps/ClaudeApp";
 import { ContactApp } from "@/components/apps/ContactApp";
 import { DockerApp } from "@/components/apps/DockerApp";
 import { ForkApp } from "@/components/apps/ForkApp";
 import { OrcaApp } from "@/components/apps/OrcaApp";
+import { PhotosApp } from "@/components/apps/PhotosApp";
 import { ProcessApp } from "@/components/apps/ProcessApp";
 import { SoundCloudApp } from "@/components/apps/SoundCloudApp";
 import { TerminalApp } from "@/components/apps/TerminalApp";
@@ -20,6 +22,8 @@ import {
   FinderImageIcon,
   ForkImageIcon,
   OrcaImageIcon,
+  PhotosImageIcon,
+  ProcessIcon,
   SoundCloudImageIcon,
   TerminalImageIcon,
   VSCodeImageIcon,
@@ -35,7 +39,7 @@ export const APPS: Record<WindowId, AppDefinition> = {
     title: "ABOUT ME",
     shortLabel: "About",
     chrome: "default",
-    geometry: { width: 540, height: 600, offsetX: -210, offsetY: -15 },
+    geometry: { width: 500, height: 430, offsetX: -210, offsetY: -15 },
     Icon: Avatar,
     showOnMobile: true,
     Component: AboutApp,
@@ -58,18 +62,38 @@ export const APPS: Record<WindowId, AppDefinition> = {
     shortLabel: "Process & Pricing",
     chrome: "default",
     geometry: { width: 820, height: 600, offsetX: 60, offsetY: 20 },
-    Icon: CalendarImageIcon,
+    Icon: ProcessIcon,
     badge: 5,
     showInMenuBar: true,
     showOnMobile: true,
     Component: ProcessApp,
   },
+  calendar: {
+    id: "calendar",
+    title: "CALENDAR",
+    shortLabel: "Calendar",
+    chrome: "default",
+    geometry: { width: 880, height: 600, offsetX: 25, offsetY: 10 },
+    Icon: CalendarImageIcon,
+    showOnMobile: true,
+    Component: CalendarApp,
+  },
+  photos: {
+    id: "photos",
+    title: "PHOTOS",
+    shortLabel: "Photos",
+    chrome: "default",
+    geometry: { width: 860, height: 560, offsetX: -30, offsetY: -10 },
+    Icon: PhotosImageIcon,
+    showOnMobile: true,
+    Component: PhotosApp,
+  },
   contact: {
     id: "contact",
-    title: "CONTACT - AIRDROP",
+    title: "CONTACT",
     shortLabel: "Contact",
     chrome: "default",
-    geometry: { width: 820, height: 520, offsetX: -40, offsetY: 50 },
+    geometry: { width: 540, height: 620, offsetX: -40, offsetY: 15 },
     Icon: ContactIcon,
     showInMenuBar: true,
     showOnMobile: true,

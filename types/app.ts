@@ -13,7 +13,9 @@ export type WindowId =
   | "docker"
   | "claude"
   | "fork"
-  | "soundcloud";
+  | "soundcloud"
+  | "calendar"
+  | "photos";
 
 export type WindowChrome = "default" | "dark";
 
@@ -39,7 +41,6 @@ export interface AppDefinition {
 
 export type DockAction =
   | { type: "window"; windowId: WindowId }
-  | { type: "photos" }
   | { type: "external"; href: string }
   | { type: "toast"; message: string };
 

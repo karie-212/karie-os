@@ -26,9 +26,6 @@ interface WindowManagerContextValue {
   focusWindow: (id: WindowId) => void;
   toggleWindow: (id: WindowId) => void;
   closeTopmostWindow: () => void;
-  photosOpen: boolean;
-  openPhotos: () => void;
-  closePhotos: () => void;
   activeMenu: MenuBarDropdown;
   toggleMenu: (menu: Exclude<MenuBarDropdown, null>) => void;
   closeMenu: () => void;
@@ -47,7 +44,6 @@ const WindowManagerContext = createContext<WindowManagerContextValue | null>(
 
 export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
-  const [photosOpen, setPhotosOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<MenuBarDropdown>(null);
   const [contextMenu, setContextMenu] = useState<Position | null>(null);
   const [useStacks, setUseStacks] = useState(false);
@@ -109,16 +105,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     setOpenWindows((prev) => (prev.length === 0 ? prev : prev.slice(0, -1)));
   }, []);
 
-  const openPhotos = useCallback(() => {
-    setActiveMenu(null);
-    setContextMenu(null);
-    setPhotosOpen(true);
-  }, []);
-
-  const closePhotos = useCallback(() => {
-    setPhotosOpen(false);
-  }, []);
-
   const isOpen = useCallback(
     (id: WindowId) => openWindows.includes(id),
     [openWindows]
@@ -145,9 +131,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
-      photosOpen,
-      openPhotos,
-      closePhotos,
       activeMenu,
       toggleMenu,
       closeMenu,
@@ -169,9 +152,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
-      photosOpen,
-      openPhotos,
-      closePhotos,
       activeMenu,
       toggleMenu,
       closeMenu,
