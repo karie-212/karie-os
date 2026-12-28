@@ -1,112 +1,231 @@
-import { Box, Container, HardDrive, Layers } from "lucide-react";
+"use client";
 
-const NAV_ITEMS = [
-  { label: "Containers", icon: Container, active: true },
-  { label: "Images", icon: Layers, active: false },
-  { label: "Volumes", icon: HardDrive, active: false },
-  { label: "Builds", icon: Box, active: false },
+import { PanelLeft, Play, Square } from "lucide-react";
+import { useState } from "react";
+import { cn } from "@/lib/cn";
+
+type DockerSection = "containers" | "images" | "volumes";
+
+interface ContainerRow {
+  name: string;
+  image: string;
+  port: string;
+  running: boolean;
+}
+
+const INITIAL_CONTAINERS: ContainerRow[] = [
+  { name: "karie-api", image: "karie/api:latest", port: "8080:8080", running: true },
+  { name: "karie-postgres", image: "postgres:16-alpine", port: "5432:5432", running: true },
+  { name: "karie-redis", image: "redis:7-alpine", port: "6379:6379", running: true },
+  { name: "karie-worker", image: "karie/worker:dev", port: "-", running: false },
 ];
 
-const CONTAINERS = [
-  {
-    name: "karie-api",
-    image: "karie/api:latest",
-    port: "8080:8080",
-    status: "Running",
-    dotClass: "bg-emerald-400",
-  },
-  {
-    name: "karie-postgres",
-    image: "postgres:16-alpine",
-    port: "5432:5432",
-    status: "Running",
-    dotClass: "bg-emerald-400",
-  },
-  {
-    name: "karie-redis",
-    image: "redis:7-alpine",
-    port: "6379:6379",
-    status: "Running",
-    dotClass: "bg-emerald-400",
-  },
-  {
-    name: "karie-worker",
-    image: "karie/worker:dev",
-    port: "-",
-    status: "Exited (0)",
-    dotClass: "bg-neutral-500",
-  },
+const IMAGES = [
+  { name: "postgres", tag: "16-alpine", size: "243 MB" },
+  { name: "redis", tag: "7-alpine", size: "41 MB" },
+  { name: "karie/api", tag: "latest", size: "118 MB" },
+];
+
+const VOLUMES = [
+  { name: "karie_pgdata", driver: "local", size: "612 MB" },
+  { name: "karie_redis_data", driver: "local", size: "18 MB" },
+];
+
+const NAV_ITEMS: Array<{ id: DockerSection; label: string }> = [
+  { id: "containers", label: "Containers" },
+  { id: "images", label: "Images" },
+  { id: "volumes", label: "Volumes" },
 ];
 
 export function DockerApp() {
+  const [section, setSection] = useState<DockerSection>("containers");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [containers, setContainers] = useState(INITIAL_CONTAINERS);
+
+  const runningCount = containers.filter((c) => c.running).length;
+
+  const toggleContainer = (name: string) => {
+    setContainers((prev) =>
+      prev.map((item) =>
+        item.name === name ? { ...item, running: !item.running } : item
+      )
+    );
+  };
+
   return (
-    <div className="flex h-full flex-col bg-[#15181e] text-neutral-200">
-      <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-44 shrink-0 border-r border-white/10 bg-[#111419] p-3 text-xs sm:block">
-          <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
-            Docker Desktop
-          </p>
-          <ul className="space-y-1">
+    <div className="flex h-full bg-[#15181e] text-neutral-200">
+      {sidebarOpen && (
+        <aside className="hidden w-48 shrink-0 flex-col border-r border-white/[0.08] bg-[#111419] p-3 text-xs sm:flex">
+          <div className="mb-3 flex items-center justify-between px-1.5">
+            <span className="font-semibold text-neutral-100">Docker</span>
+            <button
+              type="button"
+              aria-label="Collapse sidebar"
+              onClick={() => setSidebarOpen(false)}
+              className="rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
+            >
+              <PanelLeft className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <ul className="space-y-0.5">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
+              const active = section === item.id;
               return (
-                <li
-                  key={item.label}
-                  className={
-                    item.active
-                      ? "flex items-center gap-2 rounded-lg bg-[#1d9bf0]/15 px-2.5 py-1.5 font-medium text-sky-300"
-                      : "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-neutral-400"
-                  }
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{item.label}</span>
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSection(item.id)}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition",
+                      active
+                        ? "bg-[#1d9bf0]/15 font-medium text-sky-300"
+                        : "text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200"
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-[10.5px] tabular-nums opacity-70">
+                      {item.id === "containers"
+                        ? containers.length
+                        : item.id === "images"
+                          ? IMAGES.length
+                          : VOLUMES.length}
+                    </span>
+                  </button>
                 </li>
               );
             })}
           </ul>
-        </aside>
 
-        <div className="thin-scrollbar min-w-0 flex-1 overflow-auto p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-neutral-100">Containers</h2>
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
-              3 running
+          <div className="mt-auto border-t border-white/[0.08] pt-3 text-[11px] text-neutral-400">
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Engine running
             </span>
           </div>
+        </aside>
+      )}
 
-          <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-[#1a1e26]">
-            {CONTAINERS.map((container) => (
-              <div
-                key={container.name}
-                className="flex flex-col justify-between gap-1.5 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center"
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#13161c] px-4 text-xs">
+          <div className="flex items-center gap-2">
+            {!sidebarOpen && (
+              <button
+                type="button"
+                aria-label="Expand sidebar"
+                onClick={() => setSidebarOpen(true)}
+                className="hidden rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 sm:inline-flex"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-medium text-neutral-100">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${container.dotClass}`} />
-                    <span className="truncate font-mono">{container.name}</span>
+                <PanelLeft className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <h1 className="font-semibold text-neutral-100">
+              {NAV_ITEMS.find((item) => item.id === section)?.label}
+            </h1>
+          </div>
+          {section === "containers" && (
+            <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+              {runningCount} running
+            </span>
+          )}
+        </div>
+
+        <div className="thin-scrollbar min-w-0 flex-1 overflow-auto p-4">
+          {section === "containers" && (
+            <div className="divide-y divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1e26]">
+              {containers.map((container) => (
+                <div
+                  key={container.name}
+                  className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 font-medium text-neutral-100">
+                      <span
+                        className={cn(
+                          "h-2 w-2 shrink-0 rounded-full",
+                          container.running
+                            ? "bg-emerald-400"
+                            : "bg-neutral-500"
+                        )}
+                      />
+                      <span className="truncate font-mono">
+                        {container.name}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 pl-4 font-mono text-[11px] text-neutral-500">
+                      {container.image}
+                    </p>
                   </div>
-                  <p className="mt-0.5 pl-4 font-mono text-[11px] text-neutral-500">
-                    {container.image}
-                  </p>
+
+                  <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-neutral-400">
+                    <span className="hidden sm:inline">{container.port}</span>
+                    <span className="w-16 text-right text-neutral-300">
+                      {container.running ? "Running" : "Stopped"}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={
+                        container.running
+                          ? `Stop ${container.name}`
+                          : `Start ${container.name}`
+                      }
+                      onClick={() => toggleContainer(container.name)}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-neutral-300 transition hover:bg-white/[0.1] hover:text-white"
+                    >
+                      {container.running ? (
+                        <Square className="h-3 w-3" />
+                      ) : (
+                        <Play className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4 pl-4 font-mono text-[11px] text-neutral-400 sm:pl-0">
-                  <span>{container.port}</span>
-                  <span className="w-20 text-right text-neutral-300">
-                    {container.status}
+              ))}
+            </div>
+          )}
+
+          {section === "images" && (
+            <div className="divide-y divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1e26]">
+              {IMAGES.map((image) => (
+                <div
+                  key={`${image.name}:${image.tag}`}
+                  className="flex items-center justify-between gap-4 px-4 py-3 font-mono text-xs"
+                >
+                  <div className="min-w-0">
+                    <span className="text-neutral-100">{image.name}</span>
+                    <span className="ml-2 rounded bg-white/[0.07] px-1.5 py-0.5 text-[10.5px] text-neutral-400">
+                      {image.tag}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-neutral-400">
+                    {image.size}
                   </span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+              ))}
+            </div>
+          )}
 
-      <div className="flex h-6 shrink-0 items-center justify-between border-t border-white/10 bg-[#111419] px-3 text-[11px] text-neutral-400">
-        <span className="flex items-center gap-1.5 text-emerald-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Engine running
-        </span>
-        <span>Docker Compose v2</span>
+          {section === "volumes" && (
+            <div className="divide-y divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1e26]">
+              {VOLUMES.map((volume) => (
+                <div
+                  key={volume.name}
+                  className="flex items-center justify-between gap-4 px-4 py-3 font-mono text-xs"
+                >
+                  <div className="min-w-0">
+                    <span className="text-neutral-100">{volume.name}</span>
+                    <span className="ml-2 text-[11px] text-neutral-500">
+                      {volume.driver}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-neutral-400">
+                    {volume.size}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
