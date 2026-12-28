@@ -184,7 +184,7 @@ export const APPS: Record<WindowId, AppDefinition> = {
     title: "SOUNDCLOUD",
     shortLabel: "SoundCloud",
     chrome: "dark",
-    geometry: { width: 620, height: 540, offsetX: 35, offsetY: 15 },
+    geometry: { width: 640, height: 580, offsetX: 35, offsetY: 15 },
     Icon: SoundCloudImageIcon,
     showOnMobile: true,
     Component: SoundCloudApp,

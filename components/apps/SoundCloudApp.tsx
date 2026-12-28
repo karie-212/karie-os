@@ -11,7 +11,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SoundCloudImageIcon } from "@/components/icons/AppIcons";
 import { SOCIAL, SOUNDCLOUD_URL } from "@/config/content";
 import { cn } from "@/lib/cn";
@@ -175,9 +175,193 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+const WAVEFORM_BARS = 72;
+
+// Deterministic per-track waveform profile (SoundCloud's w1.sndcdn.com JSON blocks browser CORS).
+function generateWaveformBars(seed: number, count = WAVEFORM_BARS): number[] {
+  let state = (seed ^ 0x9e3779b9) >>> 0;
+  const nextRand = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0xffffffff;
+  };
+
+  const bars: number[] = [];
+  let prev = 0.45;
+  for (let i = 0; i < count; i += 1) {
+    const pos = i / (count - 1);
+    const edgeFade =
+      pos < 0.08
+        ? 0.45 + (pos / 0.08) * 0.55
+        : pos > 0.9
+          ? 0.4 + ((1 - pos) / 0.1) * 0.6
+          : 1;
+    const phraseWave =
+      0.72 + 0.24 * Math.sin(pos * Math.PI * 5 + (seed % 7)) * Math.cos(pos * Math.PI * 2);
+    const raw = 0.22 + nextRand() * 0.78;
+    const smoothed = prev * 0.34 + raw * 0.66;
+    prev = smoothed;
+    bars.push(Math.max(0.14, Math.min(1, smoothed * phraseWave * edgeFade)));
+  }
+  return bars;
+}
+
+interface WaveformProps {
+  seed: number;
+  progressPct: number;
+  durationMs: number;
+  positionMs: number;
+  onSeek: (targetMs: number) => void;
+}
+
+function SoundCloudWaveform({
+  seed,
+  progressPct,
+  durationMs,
+  positionMs,
+  onSeek,
+}: WaveformProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+  const [hoverPct, setHoverPct] = useState<number | null>(null);
+
+  const bars = useMemo(() => generateWaveformBars(seed), [seed]);
+
+  const pctFromClientX = (clientX: number): number => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return 0;
+    return Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+  };
+
+  const seekAtClientX = (clientX: number) => {
+    if (durationMs <= 0) return;
+    const pct = pctFromClientX(clientX);
+    setHoverPct(pct);
+    onSeek((pct / 100) * durationMs);
+  };
+
+  return (
+    <div className="relative select-none">
+      <div
+        ref={containerRef}
+        role="slider"
+        tabIndex={durationMs > 0 ? 0 : -1}
+        aria-label="Waveform seek bar"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(durationMs / 1000)}
+        aria-valuenow={Math.round(positionMs / 1000)}
+        onPointerDown={(event) => {
+          if (durationMs <= 0) return;
+          draggingRef.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          seekAtClientX(event.clientX);
+        }}
+        onPointerMove={(event) => {
+          const pct = pctFromClientX(event.clientX);
+          setHoverPct(pct);
+          if (draggingRef.current) {
+            seekAtClientX(event.clientX);
+          }
+        }}
+        onPointerUp={() => {
+          draggingRef.current = false;
+        }}
+        onPointerLeave={() => {
+          if (!draggingRef.current) setHoverPct(null);
+        }}
+        onKeyDown={(event) => {
+          if (durationMs <= 0) return;
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            onSeek(Math.min(durationMs, positionMs + 5000));
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            onSeek(Math.max(0, positionMs - 5000));
+          }
+        }}
+        className="relative flex h-[66px] w-full cursor-pointer items-stretch gap-[2px] outline-none focus-visible:ring-1 focus-visible:ring-[#ff5500]"
+      >
+        {bars.map((amp, index) => {
+          const barPct = ((index + 0.5) / bars.length) * 100;
+          const isPlayed = barPct <= progressPct;
+          const isHoverPreview =
+            hoverPct !== null &&
+            ((hoverPct > progressPct &&
+              barPct > progressPct &&
+              barPct <= hoverPct) ||
+              (hoverPct < progressPct &&
+                barPct <= progressPct &&
+                barPct > hoverPct));
+
+          const upperHeight = `${Math.round(amp * 100)}%`;
+          const lowerHeight = `${Math.round(amp * 100)}%`;
+
+          return (
+            <span
+              key={index}
+              className="flex h-full flex-1 flex-col justify-center"
+            >
+              <span className="flex h-[68%] items-end">
+                <span
+                  style={{ height: upperHeight }}
+                  className={cn(
+                    "w-full rounded-t-[1px] transition-colors duration-75",
+                    isPlayed
+                      ? isHoverPreview
+                        ? "bg-[#ff8547]"
+                        : "bg-[#ff5500]"
+                      : isHoverPreview
+                        ? "bg-[#ff7733]/85"
+                        : "bg-white/75"
+                  )}
+                />
+              </span>
+              <span className="h-[1px] shrink-0" />
+              <span className="flex h-[30%] items-start">
+                <span
+                  style={{ height: lowerHeight }}
+                  className={cn(
+                    "w-full rounded-b-[1px] transition-colors duration-75",
+                    isPlayed
+                      ? isHoverPreview
+                        ? "bg-[#ff8547]/45"
+                        : "bg-[#ff5500]/40"
+                      : isHoverPreview
+                        ? "bg-[#ff7733]/40"
+                        : "bg-white/25"
+                  )}
+                />
+              </span>
+            </span>
+          );
+        })}
+
+        {hoverPct !== null && durationMs > 0 && (
+          <span
+            aria-hidden="true"
+            style={{ left: `${hoverPct}%` }}
+            className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full rounded bg-black/85 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white ring-1 ring-white/15"
+          >
+            {formatTime((hoverPct / 100) * durationMs)}
+          </span>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-[18px] left-0 rounded bg-black/75 px-1 py-px text-[10px] font-medium tabular-nums text-[#ff6a1f]">
+        {formatTime(positionMs)}
+      </div>
+      {durationMs > 0 && (
+        <div className="pointer-events-none absolute bottom-[18px] right-0 rounded bg-black/75 px-1 py-px text-[10px] font-medium tabular-nums text-neutral-300">
+          {formatTime(durationMs)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SoundCloudApp() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const widgetRef = useRef<SoundCloudWidgetInstance | null>(null);
+  const seekingRef = useRef(false);
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [tracks, setTracks] = useState<TrackItem[]>([]);
@@ -274,7 +458,7 @@ export function SoundCloudApp() {
         });
 
         widget.bind(events.PLAY_PROGRESS, (progress) => {
-          if (!active || !progress) return;
+          if (!active || !progress || seekingRef.current) return;
           setPositionMs(progress.currentPosition);
         });
 
@@ -381,54 +565,129 @@ export function SoundCloudApp() {
         className="pointer-events-none absolute h-px w-px opacity-0"
       />
 
-      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#18181c] px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="h-5 w-5 shrink-0">
-            <SoundCloudImageIcon />
-          </div>
-          <span className="truncate text-xs font-semibold text-neutral-100">
-            SoundCloud
-          </span>
-          <span className="hidden truncate text-[11px] text-neutral-500 sm:inline">
-            @{SOCIAL.soundcloud}
-          </span>
-        </div>
+      {status === "ready" ? (
+        <div className="relative shrink-0 overflow-hidden border-b border-white/[0.08] bg-[#17171c] px-4 py-3.5">
+          {currentTrack?.artwork && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-25 blur-2xl saturate-150"
+            >
+              <Image
+                src={currentTrack.artwork}
+                alt=""
+                fill
+                unoptimized
+                sizes="640px"
+                className="scale-110 object-cover"
+              />
+            </div>
+          )}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#18181d]/75 via-[#151519]/85 to-[#141417]/95"
+          />
 
-        <a
-          href={SOUNDCLOUD_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-neutral-200 transition hover:bg-white/[0.11] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5500]"
-        >
-          <span>Open</span>
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-      </div>
+          <div className="relative z-10 flex items-stretch gap-4">
+            <div className="relative h-[112px] w-[112px] shrink-0 overflow-hidden rounded-lg bg-white/[0.06] shadow-xl ring-1 ring-white/15">
+              {currentTrack?.artwork ? (
+                <Image
+                  src={currentTrack.artwork}
+                  alt={currentTrack.title}
+                  fill
+                  unoptimized
+                  sizes="112px"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-neutral-500">
+                  <Music2 className="h-7 w-7" />
+                </div>
+              )}
+            </div>
+
+            <div className="flex h-[112px] min-w-0 flex-1 flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold leading-tight tracking-tight text-white">
+                    {currentTrack?.title ?? "SoundCloud Playlist"}
+                  </p>
+                  <p className="mt-1 truncate text-xs leading-none text-neutral-400">
+                    {currentTrack?.artist ?? `@${SOCIAL.soundcloud}`}
+                  </p>
+                </div>
+
+                <a
+                  href={SOUNDCLOUD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open playlist on SoundCloud"
+                  className="group/open relative -mr-2 -mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-400 transition hover:bg-white/[0.08] hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5500]"
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-full z-20 mt-1.5 whitespace-nowrap rounded-md bg-[#1f1f24]/95 px-2 py-1 text-[11px] font-medium text-neutral-100 opacity-0 shadow-lg ring-1 ring-white/15 backdrop-blur-md transition-opacity duration-150 group-hover/open:opacity-100 group-focus-visible/open:opacity-100"
+                  >
+                    Open playlist on SoundCloud
+                  </span>
+                </a>
+              </div>
+
+              <SoundCloudWaveform
+                seed={currentTrack?.id ?? 1}
+                progressPct={progressPct}
+                durationMs={durationMs}
+                positionMs={positionMs}
+                onSeek={handleSeek}
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#18181c] px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="h-5 w-5 shrink-0">
+              <SoundCloudImageIcon />
+            </div>
+            <span className="truncate text-xs font-semibold text-neutral-100">
+              SoundCloud
+            </span>
+            <span className="hidden truncate text-[11px] text-neutral-500 sm:inline">
+              @{SOCIAL.soundcloud}
+            </span>
+          </div>
+
+          <a
+            href={SOUNDCLOUD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open playlist on SoundCloud"
+            className="group/open relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-400 transition hover:bg-white/[0.08] hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5500]"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-full z-20 mt-1.5 whitespace-nowrap rounded-md bg-[#1f1f24]/95 px-2 py-1 text-[11px] font-medium text-neutral-100 opacity-0 shadow-lg ring-1 ring-white/15 backdrop-blur-md transition-opacity duration-150 group-hover/open:opacity-100 group-focus-visible/open:opacity-100"
+            >
+              Open playlist on SoundCloud
+            </span>
+          </a>
+        </div>
+      )}
 
       {status === "loading" ? (
         <div
           role="status"
           aria-busy="true"
           aria-label="Loading SoundCloud playlist"
-          className="flex flex-1 flex-col gap-4 p-5"
+          className="flex flex-1 flex-col gap-2.5 p-4"
         >
-          <div className="flex items-center gap-4">
-            <div className="h-20 w-20 shrink-0 animate-pulse rounded-xl bg-white/[0.07]" />
-            <div className="flex-1 space-y-2.5">
-              <div className="h-4 w-48 animate-pulse rounded bg-white/[0.08]" />
-              <div className="h-3 w-28 animate-pulse rounded bg-white/[0.05]" />
-              <div className="h-8 w-36 animate-pulse rounded-full bg-white/[0.06]" />
-            </div>
-          </div>
-          <div className="h-1.5 w-full animate-pulse rounded-full bg-white/[0.06]" />
-          <div className="mt-2 space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-11 animate-pulse rounded-lg bg-white/[0.04]"
-              />
-            ))}
-          </div>
+          {Array.from({ length: 7 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-12 animate-pulse rounded-lg bg-white/[0.04]"
+            />
+          ))}
         </div>
       ) : status === "error" ? (
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
@@ -454,122 +713,6 @@ export function SoundCloudApp() {
         </div>
       ) : (
         <>
-          <div className="shrink-0 border-b border-white/[0.08] bg-gradient-to-b from-[#1d1c21] to-[#141417] p-5">
-            <div className="flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/[0.06] shadow-lg ring-1 ring-white/10">
-                {currentTrack?.artwork ? (
-                  <Image
-                    src={currentTrack.artwork}
-                    alt={currentTrack.title}
-                    fill
-                    unoptimized
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-neutral-500">
-                    <Music2 className="h-7 w-7" />
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold tracking-tight text-neutral-50">
-                  {currentTrack?.title ?? "SoundCloud Playlist"}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-neutral-400">
-                  {currentTrack?.artist ?? `@${SOCIAL.soundcloud}`}
-                </p>
-
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Previous track"
-                      onClick={handlePrev}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition hover:bg-white/[0.08] hover:text-white"
-                    >
-                      <SkipBack className="h-4 w-4 fill-current" />
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label={playing ? "Pause" : "Play"}
-                      onClick={handleTogglePlay}
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ff5500] text-white shadow-md shadow-[#ff5500]/25 transition hover:bg-[#ff6a1f] active:scale-95"
-                    >
-                      {playing ? (
-                        <Pause className="h-4 w-4 fill-current" />
-                      ) : (
-                        <Play className="ml-0.5 h-4 w-4 fill-current" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label="Next track"
-                      onClick={handleNext}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition hover:bg-white/[0.08] hover:text-white"
-                    >
-                      <SkipForward className="h-4 w-4 fill-current" />
-                    </button>
-                  </div>
-
-                  <div className="hidden items-center gap-2 sm:flex">
-                    <button
-                      type="button"
-                      aria-label={muted ? "Unmute" : "Mute"}
-                      onClick={handleToggleMute}
-                      className="rounded-md p-1 text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100"
-                    >
-                      {muted || volume === 0 ? (
-                        <VolumeX className="h-3.5 w-3.5" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={muted ? 0 : volume}
-                      onChange={(event) =>
-                        handleVolumeChange(Number(event.target.value))
-                      }
-                      aria-label="Volume"
-                      className="h-1 w-20 cursor-pointer accent-[#ff5500]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <div className="relative flex h-4 items-center">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#ff5500] transition-[width] duration-150"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={Math.max(durationMs, 1)}
-                  value={Math.min(positionMs, durationMs)}
-                  onChange={(event) => handleSeek(Number(event.target.value))}
-                  aria-label="Seek track position"
-                  disabled={durationMs <= 0}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                />
-              </div>
-              <div className="mt-0.5 flex items-center justify-between text-[11px] tabular-nums text-neutral-500">
-                <span>{formatTime(positionMs)}</span>
-                <span>{formatTime(durationMs)}</span>
-              </div>
-            </div>
-          </div>
-
           <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#16161a] px-4 py-2 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500">
             <span>Playlist</span>
             <span className="tabular-nums">
@@ -580,27 +723,38 @@ export function SoundCloudApp() {
           <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto divide-y divide-white/[0.04]">
             {visibleTracks.map((track) => {
               const isCurrent = track.index === currentIndex;
+              const isPlayingCurrent = isCurrent && playing;
               return (
                 <button
                   key={`${track.id}-${track.index}`}
                   type="button"
                   onClick={() => handleSelectTrack(track.index)}
-                  className={cn(
-                    "group flex w-full items-center gap-3 px-4 py-2.5 text-left transition",
-                    isCurrent
-                      ? "bg-[#ff5500]/[0.1]"
-                      : "hover:bg-white/[0.035]"
-                  )}
+                  className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/[0.04]"
                 >
-                  <span
-                    className={cn(
-                      "w-5 shrink-0 text-center text-[11px] tabular-nums",
-                      isCurrent
-                        ? "font-semibold text-[#ff6a1f]"
-                        : "text-neutral-500 group-hover:text-neutral-300"
+                  <span className="flex w-5 shrink-0 items-center justify-center">
+                    {isPlayingCurrent ? (
+                      <Pause
+                        className="h-3.5 w-3.5 fill-current text-white"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <>
+                        <span
+                          className={cn(
+                            "text-[11px] tabular-nums group-hover:hidden",
+                            isCurrent
+                              ? "font-semibold text-[#ff7733]"
+                              : "text-neutral-500"
+                          )}
+                        >
+                          {track.index + 1}
+                        </span>
+                        <Play
+                          className="hidden h-3.5 w-3.5 fill-current text-white group-hover:block"
+                          aria-hidden="true"
+                        />
+                      </>
                     )}
-                  >
-                    {isCurrent && playing ? "▸" : track.index + 1}
                   </span>
 
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md bg-white/[0.06] ring-1 ring-white/[0.08]">
@@ -659,6 +813,178 @@ export function SoundCloudApp() {
                 </a>
               </div>
             )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3 border-t border-white/[0.08] bg-[#18181c] px-4 py-2.5">
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                aria-label="Previous track"
+                onClick={handlePrev}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition hover:bg-white/[0.08] hover:text-white"
+              >
+                <SkipBack className="h-3.5 w-3.5 fill-current" />
+              </button>
+
+              <button
+                type="button"
+                aria-label={playing ? "Pause" : "Play"}
+                onClick={handleTogglePlay}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-neutral-950 shadow-md shadow-black/30 transition hover:bg-neutral-200 active:scale-95"
+              >
+                {playing ? (
+                  <Pause className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                aria-label="Next track"
+                onClick={handleNext}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition hover:bg-white/[0.08] hover:text-white"
+              >
+                <SkipForward className="h-3.5 w-3.5 fill-current" />
+              </button>
+            </div>
+
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-[#ff6a1f]">
+                {formatTime(positionMs)}
+              </span>
+
+              <div className="group/seek relative flex h-4 min-w-0 flex-1 items-center">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-white/15 transition-[height] duration-150 group-hover/seek:h-1.5">
+                  <div
+                    className="h-full rounded-full bg-[#ff5500]"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                {durationMs > 0 && (
+                  <span
+                    aria-hidden="true"
+                    style={{ left: `${progressPct}%` }}
+                    className="pointer-events-none absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 scale-75 rounded-full bg-[#ff5500] opacity-0 shadow-sm shadow-black/60 transition-[opacity,transform] duration-150 group-hover/seek:scale-100 group-hover/seek:opacity-100 group-focus-within/seek:scale-100 group-focus-within/seek:opacity-100"
+                  />
+                )}
+                <input
+                  type="range"
+                  min={0}
+                  max={Math.max(durationMs, 1)}
+                  value={Math.min(positionMs, durationMs)}
+                  onPointerDown={() => {
+                    seekingRef.current = true;
+                  }}
+                  onChange={(event) => {
+                    const nextMs = Number(event.target.value);
+                    setPositionMs(nextMs);
+                    if (!seekingRef.current) {
+                      widgetRef.current?.seekTo(nextMs);
+                    }
+                  }}
+                  onPointerUp={(event) => {
+                    seekingRef.current = false;
+                    widgetRef.current?.seekTo(Number(event.currentTarget.value));
+                  }}
+                  onPointerCancel={() => {
+                    seekingRef.current = false;
+                  }}
+                  aria-label="Seek track position"
+                  disabled={durationMs <= 0}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </div>
+
+              <span className="w-8 shrink-0 text-[11px] tabular-nums text-neutral-400">
+                {formatTime(durationMs)}
+              </span>
+            </div>
+
+            <div className="group/vol relative flex shrink-0 items-center">
+              <button
+                type="button"
+                aria-label={muted ? "Unmute" : "Mute"}
+                onClick={handleToggleMute}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition hover:bg-white/[0.08] hover:text-neutral-100"
+              >
+                {muted || volume === 0 ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </button>
+
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-20 -translate-x-1/2 pb-2 opacity-0 transition duration-150 group-hover/vol:pointer-events-auto group-hover/vol:opacity-100 group-focus-within/vol:pointer-events-auto group-focus-within/vol:opacity-100">
+                <div className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-[#1d1d22] px-2.5 py-3 shadow-xl shadow-black/50">
+                  <div
+                    role="slider"
+                    tabIndex={0}
+                    aria-label="Volume"
+                    aria-orientation="vertical"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={muted ? 0 : volume}
+                    onPointerDown={(event) => {
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      const pct = Math.round(
+                        Math.max(
+                          0,
+                          Math.min(
+                            100,
+                            ((rect.bottom - event.clientY) / rect.height) * 100
+                          )
+                        )
+                      );
+                      handleVolumeChange(pct);
+                    }}
+                    onPointerMove={(event) => {
+                      if (event.buttons !== 1) return;
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      const pct = Math.round(
+                        Math.max(
+                          0,
+                          Math.min(
+                            100,
+                            ((rect.bottom - event.clientY) / rect.height) * 100
+                          )
+                        )
+                      );
+                      handleVolumeChange(pct);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+                        event.preventDefault();
+                        handleVolumeChange(Math.min(100, (muted ? 0 : volume) + 5));
+                      } else if (
+                        event.key === "ArrowDown" ||
+                        event.key === "ArrowLeft"
+                      ) {
+                        event.preventDefault();
+                        handleVolumeChange(Math.max(0, (muted ? 0 : volume) - 5));
+                      }
+                    }}
+                    className="relative flex h-24 w-4 cursor-pointer justify-center outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+                  >
+                    <div className="relative h-full w-1 overflow-hidden rounded-full bg-white/15">
+                      <div
+                        className="absolute inset-x-0 bottom-0 rounded-full bg-white"
+                        style={{ height: `${muted ? 0 : volume}%` }}
+                      />
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      style={{ bottom: `${muted ? 0 : volume}%` }}
+                      className="pointer-events-none absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-white shadow-sm shadow-black/60"
+                    />
+                  </div>
+                  <span className="text-[10px] tabular-nums text-neutral-400">
+                    {muted ? 0 : volume}%
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </>
       )}
