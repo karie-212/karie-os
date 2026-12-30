@@ -41,6 +41,10 @@ interface WindowManagerContextValue {
   toggleStacks: () => void;
   sortMode: DesktopSortMode;
   setSortMode: (mode: DesktopSortMode) => void;
+  spotlightOpen: boolean;
+  openSpotlight: () => void;
+  closeSpotlight: () => void;
+  toggleSpotlight: () => void;
 }
 
 const WindowManagerContext = createContext<WindowManagerContextValue | null>(
@@ -54,6 +58,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [contextMenu, setContextMenu] = useState<Position | null>(null);
   const [useStacks, setUseStacks] = useState(false);
   const [sortMode, setSortMode] = useState<DesktopSortMode>("default");
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
 
   const visibleWindows = useMemo(
     () => openWindows.filter((id) => !minimizedWindows.includes(id)),
@@ -68,16 +73,34 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
 
   const toggleMenu = useCallback((menu: Exclude<MenuBarDropdown, null>) => {
     setContextMenu(null);
+    setSpotlightOpen(false);
     setActiveMenu((current) => (current === menu ? null : menu));
   }, []);
 
   const openContextMenu = useCallback((pos: Position) => {
     setActiveMenu(null);
+    setSpotlightOpen(false);
     setContextMenu(pos);
   }, []);
 
   const closeContextMenu = useCallback(() => {
     setContextMenu(null);
+  }, []);
+
+  const openSpotlight = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen(true);
+  }, []);
+
+  const closeSpotlight = useCallback(() => {
+    setSpotlightOpen(false);
+  }, []);
+
+  const toggleSpotlight = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen((prev) => !prev);
   }, []);
 
   const toggleStacks = useCallback(() => {
@@ -87,6 +110,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const openWindow = useCallback((id: WindowId) => {
     setActiveMenu(null);
     setContextMenu(null);
+    setSpotlightOpen(false);
     setMinimizedWindows((prev) =>
       prev.includes(id) ? prev.filter((w) => w !== id) : prev
     );
@@ -180,6 +204,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       toggleStacks,
       sortMode,
       setSortMode,
+      spotlightOpen,
+      openSpotlight,
+      closeSpotlight,
+      toggleSpotlight,
     }),
     [
       openWindows,
@@ -205,6 +233,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       useStacks,
       toggleStacks,
       sortMode,
+      spotlightOpen,
+      openSpotlight,
+      closeSpotlight,
+      toggleSpotlight,
     ]
   );
 

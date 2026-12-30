@@ -33,6 +33,8 @@ export function MenuBar() {
     toggleStacks,
     sortMode,
     setSortMode,
+    spotlightOpen,
+    toggleSpotlight,
   } = useWindowManager();
   const { showToast } = useToast();
   const [sleeping, setSleeping] = useState(false);
@@ -241,9 +243,13 @@ export function MenuBar() {
             <BatteryFull className="h-4 w-4" strokeWidth={1.8} />
             <Wifi className="h-3.5 w-3.5" strokeWidth={2} />
             <button
-              onClick={() => showToast("Spotlight - coming soon")}
+              onClick={toggleSpotlight}
               aria-label="Spotlight Search"
-              className="flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15"
+              aria-expanded={spotlightOpen}
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15",
+                spotlightOpen && "bg-white/15"
+              )}
             >
               <Search className="h-3.5 w-3.5" strokeWidth={2} />
             </button>

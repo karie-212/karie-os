@@ -10,11 +10,15 @@ export function WindowsLayer() {
     visibleWindows,
     activeMenu,
     contextMenu,
+    spotlightOpen,
     closeTopmostWindow,
   } = useWindowManager();
 
   useEscapeKey(
-    visibleWindows.length > 0 && activeMenu === null && contextMenu === null,
+    visibleWindows.length > 0 &&
+      activeMenu === null &&
+      contextMenu === null &&
+      !spotlightOpen,
     closeTopmostWindow
   );
 
