@@ -2,16 +2,23 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
+import Image from "next/image";
 import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { FolderGlyph } from "@/components/icons/AppIcons";
 import { DESKTOP_ICONS } from "@/config/desktop-icons";
+import { getWallpaper, WALLPAPERS } from "@/config/wallpapers";
 import { useEscapeKey } from "@/hooks/use-escape-key";
 import { useIconPositions } from "@/hooks/use-icon-positions";
 import { cn } from "@/lib/cn";
 import { DESKTOP_GRID } from "@/lib/constants";
+import { useSystemPreferences } from "@/providers/system-preferences";
 import { useToast } from "@/providers/toast-provider";
 import { useWindowManager } from "@/providers/window-manager";
-import type { DesktopIconConfig, DesktopIconGroup } from "@/types/app";
+import type {
+  DesktopIconConfig,
+  DesktopIconGroup,
+  WallpaperId,
+} from "@/types/app";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { FolderIcon } from "./FolderIcon";
 
@@ -32,6 +39,7 @@ export function DesktopHero() {
     setSortMode,
   } = useWindowManager();
   const { showToast } = useToast();
+  const { wallpaper, setWallpaper } = useSystemPreferences();
   const boundsRef = useRef<HTMLDivElement>(null);
 
   useEscapeKey(contextMenu !== null, closeContextMenu);
@@ -60,9 +68,15 @@ export function DesktopHero() {
 
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const x = Math.min(event.clientX, window.innerWidth - 220);
-    const y = Math.min(event.clientY, window.innerHeight - 200);
+    const x = Math.min(event.clientX, window.innerWidth - 236);
+    const y = Math.min(event.clientY, window.innerHeight - 280);
     openContextMenu({ x: Math.max(12, x), y: Math.max(40, y) });
+  };
+
+  const handleSelectWallpaper = (id: WallpaperId) => {
+    setWallpaper(id);
+    closeContextMenu();
+    showToast(`Wallpaper: ${getWallpaper(id).name}`);
   };
 
   const handleCleanUp = () => {
@@ -266,6 +280,48 @@ export function DesktopHero() {
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               )}
             </button>
+            <div className="my-1 h-px bg-white/10" />
+            <div className="px-2 py-1.5">
+              <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                <span className="font-medium text-white/75">
+                  Change Wallpaper
+                </span>
+                <span className="text-white/45">
+                  {getWallpaper(wallpaper).name}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {WALLPAPERS.map((option) => {
+                  const active = option.id === wallpaper;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => handleSelectWallpaper(option.id)}
+                      aria-label={`Set wallpaper to ${option.name}`}
+                      aria-pressed={active}
+                      className={cn(
+                        "relative h-8 overflow-hidden rounded-md transition",
+                        active
+                          ? "ring-2 ring-[#0a84ff]"
+                          : "ring-1 ring-white/15 hover:ring-white/45"
+                      )}
+                      style={{ background: option.background }}
+                    >
+                      {option.image && (
+                        <Image
+                          src={option.image}
+                          alt={option.name}
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
