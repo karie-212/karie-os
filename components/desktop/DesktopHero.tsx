@@ -85,7 +85,7 @@ export function DesktopHero() {
 
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const x = Math.min(event.clientX, window.innerWidth - 236);
+    const x = Math.min(event.clientX, window.innerWidth - 240);
     const y = Math.min(event.clientY, window.innerHeight - 280);
     openContextMenu({ x: Math.max(12, x), y: Math.max(40, y) });
   };
@@ -350,7 +350,7 @@ export function DesktopHero() {
             transition={{ duration: 0.1 }}
             onClick={(event) => event.stopPropagation()}
             style={{ left: contextMenu.x, top: contextMenu.y }}
-            className="fixed z-[195] w-52 overflow-hidden rounded-xl border border-white/15 bg-neutral-900/90 p-1 text-white shadow-2xl backdrop-blur-2xl"
+            className="fixed z-[195] w-56 overflow-hidden rounded-xl border border-white/15 bg-neutral-900/90 p-1 text-white shadow-2xl backdrop-blur-2xl"
           >
             <button
               onClick={handleToggleStacks}
@@ -386,11 +386,11 @@ export function DesktopHero() {
             </button>
             <div className="my-1 h-px bg-white/10" />
             <div className="px-2 py-1.5">
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-medium text-white/75">
-                  Change Wallpaper
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+                <span className="shrink-0 font-medium text-white/75">
+                  Wallpaper
                 </span>
-                <span className="text-white/45">
+                <span className="truncate text-white/45">
                   {getWallpaper(wallpaper).name}
                 </span>
               </div>
