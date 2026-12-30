@@ -3,7 +3,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { FolderGlyph } from "@/components/icons/AppIcons";
 import { DESKTOP_ICONS } from "@/config/desktop-icons";
 import { getWallpaper, WALLPAPERS } from "@/config/wallpapers";
@@ -17,16 +23,25 @@ import { useWindowManager } from "@/providers/window-manager";
 import type {
   DesktopIconConfig,
   DesktopIconGroup,
+  Position,
   WallpaperId,
 } from "@/types/app";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { FolderIcon } from "./FolderIcon";
 
+interface MarqueeRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 const STACK_GROUPS: DesktopIconGroup[] = ["Portfolio", "Workspace", "Misc"];
 
 export function DesktopHero() {
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedStack, setExpandedStack] = useState<DesktopIconGroup | null>(null);
+  const [marquee, setMarquee] = useState<MarqueeRect | null>(null);
   const { positions, setPosition, resetPositions } = useIconPositions();
   const {
     openWindow,
@@ -41,6 +56,8 @@ export function DesktopHero() {
   const { showToast } = useToast();
   const { wallpaper, setWallpaper } = useSystemPreferences();
   const boundsRef = useRef<HTMLDivElement>(null);
+  const marqueeOriginRef = useRef<Position | null>(null);
+  const justDraggedMarqueeRef = useRef(false);
 
   useEscapeKey(contextMenu !== null, closeContextMenu);
 
@@ -98,16 +115,89 @@ export function DesktopHero() {
     showToast(mode === "name" ? "Sorted by name" : "Sorted by default order");
   };
 
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || useStacks) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(
+        "[data-desktop-icon], [data-desktop-widget], [data-context-menu], button"
+      )
+    ) {
+      return;
+    }
+    closeContextMenu();
+    marqueeOriginRef.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const origin = marqueeOriginRef.current;
+    if (!origin) return;
+
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    if (!marquee && Math.hypot(dx, dy) < 4) return;
+
+    const rect: MarqueeRect = {
+      left: Math.min(origin.x, event.clientX),
+      top: Math.min(origin.y, event.clientY),
+      width: Math.abs(dx),
+      height: Math.abs(dy),
+    };
+    setMarquee(rect);
+
+    const container = boundsRef.current;
+    if (!container) return;
+    const right = rect.left + rect.width;
+    const bottom = rect.top + rect.height;
+    const hits: string[] = [];
+
+    container
+      .querySelectorAll<HTMLElement>("[data-desktop-icon]")
+      .forEach((node) => {
+        const iconRect = node.getBoundingClientRect();
+        const intersects =
+          iconRect.left < right &&
+          iconRect.right > rect.left &&
+          iconRect.top < bottom &&
+          iconRect.bottom > rect.top;
+        if (intersects && node.dataset.desktopIcon) {
+          hits.push(node.dataset.desktopIcon);
+        }
+      });
+
+    setSelectedIds(hits);
+  };
+
+  const handlePointerUp = () => {
+    if (marquee) {
+      justDraggedMarqueeRef.current = true;
+      window.setTimeout(() => {
+        justDraggedMarqueeRef.current = false;
+      }, 0);
+    }
+    marqueeOriginRef.current = null;
+    setMarquee(null);
+  };
+
   return (
     <div
-      className="relative hidden h-full w-full md:block"
+      className="relative hidden h-full w-full select-none md:block"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onClick={() => {
-        setSelected(null);
+        if (!justDraggedMarqueeRef.current) {
+          setSelectedIds([]);
+        }
         closeContextMenu();
       }}
       onContextMenu={handleContextMenu}
     >
-      <DesktopWidgets />
+      <div data-desktop-widget>
+        <DesktopWidgets />
+      </div>
 
       <div
         ref={boundsRef}
@@ -181,7 +271,7 @@ export function DesktopHero() {
                       return (
                         <button
                           key={config.id}
-                          onClick={() => setSelected(config.id)}
+                          onClick={() => setSelectedIds([config.id])}
                           onDoubleClick={() => activateIcon(config)}
                           className="flex w-[84px] select-none flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition hover:bg-white/10"
                         >
@@ -196,7 +286,7 @@ export function DesktopHero() {
                           <span
                             className={cn(
                               "rounded px-1.5 py-0.5 text-center text-[11px] font-medium leading-tight",
-                              selected === config.id
+                              selectedIds.includes(config.id)
                                 ? "bg-blue-500 text-white"
                                 : "text-white/90"
                             )}
@@ -225,8 +315,8 @@ export function DesktopHero() {
                   x: column * DESKTOP_GRID.columnWidth,
                   y: row * DESKTOP_GRID.rowHeight,
                 }}
-                selected={selected === config.id}
-                onSelect={() => setSelected(config.id)}
+                selected={selectedIds.includes(config.id)}
+                onSelect={() => setSelectedIds([config.id])}
                 onActivate={() => activateIcon(config)}
                 boundsRef={boundsRef}
                 position={positions[config.id]}
@@ -237,9 +327,23 @@ export function DesktopHero() {
         )}
       </div>
 
+      {marquee && (
+        <div
+          aria-hidden="true"
+          style={{
+            left: marquee.left,
+            top: marquee.top,
+            width: marquee.width,
+            height: marquee.height,
+          }}
+          className="pointer-events-none fixed z-30 rounded-[3px] border border-white/45 bg-white/15 backdrop-blur-[1px]"
+        />
+      )}
+
       <AnimatePresence>
         {contextMenu && (
           <motion.div
+            data-context-menu
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
