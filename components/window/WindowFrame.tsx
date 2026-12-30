@@ -14,8 +14,18 @@ interface WindowFrameProps {
 
 export function WindowFrame({ app, children }: WindowFrameProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
-  const { isOpen, closeWindow, focusWindow, zIndexOf } = useWindowManager();
+  const {
+    isOpen,
+    isMinimized,
+    isFocused,
+    closeWindow,
+    minimizeWindow,
+    focusWindow,
+    zIndexOf,
+  } = useWindowManager();
   const open = isOpen(app.id);
+  const minimized = isMinimized(app.id);
+  const focused = isFocused(app.id);
   const zIndex = zIndexOf(app.id);
 
   if (isDesktop) {
@@ -23,8 +33,11 @@ export function WindowFrame({ app, children }: WindowFrameProps) {
       <DesktopWindow
         app={app}
         open={open}
+        minimized={minimized}
+        focused={focused}
         zIndex={zIndex}
         onClose={() => closeWindow(app.id)}
+        onMinimize={() => minimizeWindow(app.id)}
         onFocus={() => focusWindow(app.id)}
       >
         {children}

@@ -1,6 +1,10 @@
+import { BootScreen } from "@/components/desktop/BootScreen";
 import { DesktopHero } from "@/components/desktop/DesktopHero";
 import { Dock } from "@/components/desktop/Dock";
+import { LockScreen } from "@/components/desktop/LockScreen";
 import { MenuBar } from "@/components/desktop/MenuBar";
+import { MissionControl } from "@/components/desktop/MissionControl";
+import { Spotlight } from "@/components/desktop/Spotlight";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { MobileHome } from "@/components/mobile/MobileHome";
 import { WindowsBackdrop } from "@/components/window/WindowsBackdrop";
@@ -20,6 +24,10 @@ export default function Home() {
       <Dock />
       <WindowsBackdrop />
       <WindowsLayer />
+      <Spotlight />
+      <MissionControl />
+      <LockScreen />
+      <BootScreen />
     </main>
   );
 }

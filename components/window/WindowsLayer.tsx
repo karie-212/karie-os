@@ -7,14 +7,24 @@ import { WindowFrame } from "./WindowFrame";
 
 export function WindowsLayer() {
   const {
-    openWindows,
+    visibleWindows,
     activeMenu,
     contextMenu,
+    spotlightOpen,
+    missionControlOpen,
+    locked,
+    restarting,
     closeTopmostWindow,
   } = useWindowManager();
 
   useEscapeKey(
-    openWindows.length > 0 && activeMenu === null && contextMenu === null,
+    visibleWindows.length > 0 &&
+      activeMenu === null &&
+      contextMenu === null &&
+      !spotlightOpen &&
+      !missionControlOpen &&
+      !locked &&
+      !restarting,
     closeTopmostWindow
   );
 

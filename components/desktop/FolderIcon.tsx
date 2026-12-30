@@ -92,6 +92,7 @@ export function FolderIcon({
 
   return (
     <motion.button
+      data-desktop-icon={id}
       drag
       dragMomentum={false}
       dragElastic={0}
@@ -111,13 +112,20 @@ export function FolderIcon({
       whileDrag={{ scale: 1.05, zIndex: 30 }}
       className="flex w-[88px] cursor-grab select-none flex-col items-center gap-1 rounded-lg px-1 py-1.5 outline-none active:cursor-grabbing"
     >
-      <div className="relative h-14 w-14">
-        <Icon />
-        {badge ? (
-          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pink-500 px-1 text-[10px] font-semibold text-white ring-2 ring-white dark:ring-[#2a2825]">
-            {badge}
-          </span>
-        ) : null}
+      <div
+        className={cn(
+          "relative flex h-16 w-16 items-center justify-center rounded-lg p-1 transition",
+          selected && "bg-white/15 ring-1 ring-white/30"
+        )}
+      >
+        <div className="relative h-14 w-14">
+          <Icon />
+          {badge ? (
+            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pink-500 px-1 text-[10px] font-semibold text-white ring-2 ring-white dark:ring-[#2a2825]">
+              {badge}
+            </span>
+          ) : null}
+        </div>
       </div>
       <span
         className={cn(

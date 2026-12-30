@@ -4,20 +4,23 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BatteryFull,
   Check,
+  Moon,
   Search,
   SlidersHorizontal,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ControlCenter } from "@/components/desktop/ControlCenter";
+import { NotificationCenter } from "@/components/desktop/NotificationCenter";
 import { IconImage } from "@/components/icons/IconImage";
-import { MENUBAR_APPS } from "@/config/apps";
+import { APPS, MENUBAR_APPS } from "@/config/apps";
 import { useClock } from "@/hooks/use-clock";
 import { useEscapeKey } from "@/hooks/use-escape-key";
 import { resetIconPositions } from "@/hooks/use-icon-positions";
 import { useToday } from "@/hooks/use-today";
 import { cn } from "@/lib/cn";
-import { SLEEP_DURATION_MS } from "@/lib/constants";
+import { useSystemPreferences } from "@/providers/system-preferences";
 import { useToast } from "@/providers/toast-provider";
 import { useWindowManager } from "@/providers/window-manager";
 
@@ -26,6 +29,7 @@ export function MenuBar() {
   const today = useToday();
   const {
     openWindow,
+    focusedWindow,
     activeMenu,
     toggleMenu,
     closeMenu,
@@ -33,31 +37,17 @@ export function MenuBar() {
     toggleStacks,
     sortMode,
     setSortMode,
+    spotlightOpen,
+    toggleSpotlight,
+    lockScreen,
+    openMissionControl,
+    restartSystem,
   } = useWindowManager();
+  const activeAppName = focusedWindow ? APPS[focusedWindow].shortLabel : "KARIE";
   const { showToast } = useToast();
-  const [sleeping, setSleeping] = useState(false);
-  const sleepTimerRef = useRef<number | null>(null);
+  const { wifi, focusMode } = useSystemPreferences();
 
   useEscapeKey(activeMenu !== null, closeMenu);
-
-  const clearSleepTimer = useCallback(() => {
-    if (sleepTimerRef.current !== null) {
-      window.clearTimeout(sleepTimerRef.current);
-      sleepTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => clearSleepTimer, [clearSleepTimer]);
-
-  const triggerSleep = () => {
-    closeMenu();
-    clearSleepTimer();
-    setSleeping(true);
-    sleepTimerRef.current = window.setTimeout(() => {
-      setSleeping(false);
-      sleepTimerRef.current = null;
-    }, SLEEP_DURATION_MS);
-  };
 
   const handleCleanUp = () => {
     closeMenu();
@@ -129,16 +119,19 @@ export function MenuBar() {
                   </Link>
                   <div className="my-1 h-px bg-white/10" />
                   <button
-                    onClick={triggerSleep}
+                    onClick={lockScreen}
+                    className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                  >
+                    Lock Screen
+                  </button>
+                  <button
+                    onClick={lockScreen}
                     className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                   >
                     Sleep
                   </button>
                   <button
-                    onClick={() => {
-                      closeMenu();
-                      showToast("Nice try - nothing to restart here");
-                    }}
+                    onClick={restartSystem}
                     className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                   >
                     Restart…
@@ -149,7 +142,7 @@ export function MenuBar() {
           </div>
 
           <span className="px-2 text-[13px] font-semibold tracking-tight text-white">
-            KARIE
+            {activeAppName}
           </span>
 
           <nav className="flex items-center gap-0.5">
@@ -221,6 +214,13 @@ export function MenuBar() {
                         <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       )}
                     </button>
+                    <div className="my-1 h-px bg-white/10" />
+                    <button
+                      onClick={openMissionControl}
+                      className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                    >
+                      Mission Control
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -237,23 +237,62 @@ export function MenuBar() {
             <span>Available for projects</span>
           </span>
 
-          <div className="flex items-center gap-2.5 text-white/85">
-            <BatteryFull className="h-4 w-4" strokeWidth={1.8} />
-            <Wifi className="h-3.5 w-3.5" strokeWidth={2} />
+          <div className="flex items-center gap-1.5 text-white/85">
+            {focusMode && (
+              <span
+                title="Do Not Disturb active"
+                aria-label="Do Not Disturb active"
+                className="flex h-6 w-6 items-center justify-center rounded text-[#a5a3ff]"
+              >
+                <Moon className="h-3.5 w-3.5" strokeWidth={2} />
+              </span>
+            )}
+            <BatteryFull className="mx-0.5 h-4 w-4" strokeWidth={1.8} />
+            {wifi ? (
+              <Wifi className="mx-0.5 h-3.5 w-3.5" strokeWidth={2} />
+            ) : (
+              <WifiOff
+                className="mx-0.5 h-3.5 w-3.5 text-white/40"
+                strokeWidth={2}
+              />
+            )}
             <button
-              onClick={() => showToast("Spotlight - coming soon")}
+              onClick={toggleSpotlight}
               aria-label="Spotlight Search"
-              className="flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15"
+              aria-expanded={spotlightOpen}
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15",
+                spotlightOpen && "bg-white/15"
+              )}
             >
               <Search className="h-3.5 w-3.5" strokeWidth={2} />
             </button>
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.9} />
+            <button
+              onClick={() => toggleMenu("control-center")}
+              aria-label="Control Center"
+              aria-expanded={activeMenu === "control-center"}
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15",
+                activeMenu === "control-center" && "bg-white/15"
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.9} />
+            </button>
           </div>
 
-          <span className="flex items-center gap-1.5 font-medium tabular-nums text-white/95">
+          <button
+            type="button"
+            onClick={() => toggleMenu("notifications")}
+            aria-label="Notification Center"
+            aria-expanded={activeMenu === "notifications"}
+            className={cn(
+              "flex h-6 items-center gap-1.5 rounded px-2 font-medium tabular-nums text-white/95 transition hover:bg-white/15",
+              activeMenu === "notifications" && "bg-white/15"
+            )}
+          >
             {today && <span>{`${today.dayName} ${today.monthDay}`}</span>}
             <span>{time}</span>
-          </span>
+          </button>
         </div>
       </div>
 
@@ -266,15 +305,8 @@ export function MenuBar() {
       )}
 
       <AnimatePresence>
-        {sleeping && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="pointer-events-none fixed inset-0 z-[999] bg-black"
-          />
-        )}
+        {activeMenu === "control-center" && <ControlCenter />}
+        {activeMenu === "notifications" && <NotificationCenter />}
       </AnimatePresence>
     </>
   );
