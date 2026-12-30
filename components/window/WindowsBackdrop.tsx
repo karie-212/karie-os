@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useWindowManager } from "@/providers/window-manager";
 
 export function WindowsBackdrop() {
-  const { openWindows } = useWindowManager();
-  const hasOpen = openWindows.length > 0;
+  const { visibleWindows } = useWindowManager();
+  const hasOpen = visibleWindows.length > 0;
 
   return (
     <AnimatePresence>

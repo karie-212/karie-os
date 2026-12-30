@@ -18,11 +18,16 @@ import type {
 
 interface WindowManagerContextValue {
   openWindows: WindowId[];
+  minimizedWindows: WindowId[];
+  visibleWindows: WindowId[];
+  focusedWindow: WindowId | null;
   isOpen: (id: WindowId) => boolean;
+  isMinimized: (id: WindowId) => boolean;
   zIndexOf: (id: WindowId) => number;
   isFocused: (id: WindowId) => boolean;
   openWindow: (id: WindowId) => void;
   closeWindow: (id: WindowId) => void;
+  minimizeWindow: (id: WindowId) => void;
   focusWindow: (id: WindowId) => void;
   toggleWindow: (id: WindowId) => void;
   closeTopmostWindow: () => void;
@@ -44,10 +49,18 @@ const WindowManagerContext = createContext<WindowManagerContextValue | null>(
 
 export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
+  const [minimizedWindows, setMinimizedWindows] = useState<WindowId[]>([]);
   const [activeMenu, setActiveMenu] = useState<MenuBarDropdown>(null);
   const [contextMenu, setContextMenu] = useState<Position | null>(null);
   const [useStacks, setUseStacks] = useState(false);
   const [sortMode, setSortMode] = useState<DesktopSortMode>("default");
+
+  const visibleWindows = useMemo(
+    () => openWindows.filter((id) => !minimizedWindows.includes(id)),
+    [openWindows, minimizedWindows]
+  );
+
+  const focusedWindow = visibleWindows[visibleWindows.length - 1] ?? null;
 
   const closeMenu = useCallback(() => {
     setActiveMenu(null);
@@ -74,6 +87,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const openWindow = useCallback((id: WindowId) => {
     setActiveMenu(null);
     setContextMenu(null);
+    setMinimizedWindows((prev) =>
+      prev.includes(id) ? prev.filter((w) => w !== id) : prev
+    );
     setOpenWindows((prev) =>
       prev.includes(id) ? [...prev.filter((w) => w !== id), id] : [...prev, id]
     );
@@ -81,11 +97,21 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
 
   const closeWindow = useCallback((id: WindowId) => {
     setOpenWindows((prev) => prev.filter((w) => w !== id));
+    setMinimizedWindows((prev) => prev.filter((w) => w !== id));
+  }, []);
+
+  const minimizeWindow = useCallback((id: WindowId) => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setMinimizedWindows((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }, []);
 
   const focusWindow = useCallback((id: WindowId) => {
     setActiveMenu(null);
     setContextMenu(null);
+    setMinimizedWindows((prev) =>
+      prev.includes(id) ? prev.filter((w) => w !== id) : prev
+    );
     setOpenWindows((prev) =>
       prev.length === 0 || !prev.includes(id) || prev[prev.length - 1] === id
         ? prev
@@ -96,18 +122,26 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const toggleWindow = useCallback((id: WindowId) => {
     setActiveMenu(null);
     setContextMenu(null);
+    setMinimizedWindows((prev) => prev.filter((w) => w !== id));
     setOpenWindows((prev) =>
       prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id]
     );
   }, []);
 
   const closeTopmostWindow = useCallback(() => {
-    setOpenWindows((prev) => (prev.length === 0 ? prev : prev.slice(0, -1)));
-  }, []);
+    if (!focusedWindow) return;
+    setOpenWindows((prev) => prev.filter((w) => w !== focusedWindow));
+    setMinimizedWindows((prev) => prev.filter((w) => w !== focusedWindow));
+  }, [focusedWindow]);
 
   const isOpen = useCallback(
     (id: WindowId) => openWindows.includes(id),
     [openWindows]
+  );
+
+  const isMinimized = useCallback(
+    (id: WindowId) => minimizedWindows.includes(id),
+    [minimizedWindows]
   );
 
   const zIndexOf = useCallback(
@@ -116,18 +150,23 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   );
 
   const isFocused = useCallback(
-    (id: WindowId) => openWindows[openWindows.length - 1] === id,
-    [openWindows]
+    (id: WindowId) => focusedWindow === id,
+    [focusedWindow]
   );
 
   const value = useMemo<WindowManagerContextValue>(
     () => ({
       openWindows,
+      minimizedWindows,
+      visibleWindows,
+      focusedWindow,
       isOpen,
+      isMinimized,
       zIndexOf,
       isFocused,
       openWindow,
       closeWindow,
+      minimizeWindow,
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
@@ -144,11 +183,16 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     }),
     [
       openWindows,
+      minimizedWindows,
+      visibleWindows,
+      focusedWindow,
       isOpen,
+      isMinimized,
       zIndexOf,
       isFocused,
       openWindow,
       closeWindow,
+      minimizeWindow,
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
