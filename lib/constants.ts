@@ -20,6 +20,7 @@ export const TOAST_SPRING = {
 
 export const STORAGE_KEYS = {
   ICON_POSITIONS: "karie:icon-positions",
+  SYSTEM_PREFS: "karie:system-prefs",
 } as const;
 
 export const DESKTOP_GRID = {

@@ -4,12 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BatteryFull,
   Check,
+  Moon,
   Search,
   SlidersHorizontal,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ControlCenter } from "@/components/desktop/ControlCenter";
 import { IconImage } from "@/components/icons/IconImage";
 import { MENUBAR_APPS } from "@/config/apps";
 import { useClock } from "@/hooks/use-clock";
@@ -18,6 +21,7 @@ import { resetIconPositions } from "@/hooks/use-icon-positions";
 import { useToday } from "@/hooks/use-today";
 import { cn } from "@/lib/cn";
 import { SLEEP_DURATION_MS } from "@/lib/constants";
+import { useSystemPreferences } from "@/providers/system-preferences";
 import { useToast } from "@/providers/toast-provider";
 import { useWindowManager } from "@/providers/window-manager";
 
@@ -37,6 +41,7 @@ export function MenuBar() {
     toggleSpotlight,
   } = useWindowManager();
   const { showToast } = useToast();
+  const { wifi, focusMode } = useSystemPreferences();
   const [sleeping, setSleeping] = useState(false);
   const sleepTimerRef = useRef<number | null>(null);
 
@@ -239,9 +244,25 @@ export function MenuBar() {
             <span>Available for projects</span>
           </span>
 
-          <div className="flex items-center gap-2.5 text-white/85">
-            <BatteryFull className="h-4 w-4" strokeWidth={1.8} />
-            <Wifi className="h-3.5 w-3.5" strokeWidth={2} />
+          <div className="flex items-center gap-1.5 text-white/85">
+            {focusMode && (
+              <span
+                title="Do Not Disturb active"
+                aria-label="Do Not Disturb active"
+                className="flex h-6 w-6 items-center justify-center rounded text-[#a5a3ff]"
+              >
+                <Moon className="h-3.5 w-3.5" strokeWidth={2} />
+              </span>
+            )}
+            <BatteryFull className="mx-0.5 h-4 w-4" strokeWidth={1.8} />
+            {wifi ? (
+              <Wifi className="mx-0.5 h-3.5 w-3.5" strokeWidth={2} />
+            ) : (
+              <WifiOff
+                className="mx-0.5 h-3.5 w-3.5 text-white/40"
+                strokeWidth={2}
+              />
+            )}
             <button
               onClick={toggleSpotlight}
               aria-label="Spotlight Search"
@@ -253,7 +274,17 @@ export function MenuBar() {
             >
               <Search className="h-3.5 w-3.5" strokeWidth={2} />
             </button>
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.9} />
+            <button
+              onClick={() => toggleMenu("control-center")}
+              aria-label="Control Center"
+              aria-expanded={activeMenu === "control-center"}
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded transition hover:bg-white/15",
+                activeMenu === "control-center" && "bg-white/15"
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.9} />
+            </button>
           </div>
 
           <span className="flex items-center gap-1.5 font-medium tabular-nums text-white/95">
@@ -270,6 +301,10 @@ export function MenuBar() {
           className="fixed inset-0 z-[185] cursor-default"
         />
       )}
+
+      <AnimatePresence>
+        {activeMenu === "control-center" && <ControlCenter />}
+      </AnimatePresence>
 
       <AnimatePresence>
         {sleeping && (
