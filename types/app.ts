@@ -60,7 +60,12 @@ export type DesktopIconGroup = "Portfolio" | "Workspace" | "Misc";
 
 export type DesktopSortMode = "default" | "name";
 
-export type MenuBarDropdown = "apple" | "view" | "control-center" | null;
+export type MenuBarDropdown =
+  | "apple"
+  | "view"
+  | "control-center"
+  | "notifications"
+  | null;
 
 export type WallpaperId = "default" | "sequoia" | "sonoma" | "midnight";
 

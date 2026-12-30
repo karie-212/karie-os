@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ControlCenter } from "@/components/desktop/ControlCenter";
+import { NotificationCenter } from "@/components/desktop/NotificationCenter";
 import { IconImage } from "@/components/icons/IconImage";
 import { APPS, MENUBAR_APPS } from "@/config/apps";
 import { useClock } from "@/hooks/use-clock";
@@ -274,10 +275,19 @@ export function MenuBar() {
             </button>
           </div>
 
-          <span className="flex items-center gap-1.5 font-medium tabular-nums text-white/95">
+          <button
+            type="button"
+            onClick={() => toggleMenu("notifications")}
+            aria-label="Notification Center"
+            aria-expanded={activeMenu === "notifications"}
+            className={cn(
+              "flex h-6 items-center gap-1.5 rounded px-2 font-medium tabular-nums text-white/95 transition hover:bg-white/15",
+              activeMenu === "notifications" && "bg-white/15"
+            )}
+          >
             {today && <span>{`${today.dayName} ${today.monthDay}`}</span>}
             <span>{time}</span>
-          </span>
+          </button>
         </div>
       </div>
 
@@ -291,6 +301,7 @@ export function MenuBar() {
 
       <AnimatePresence>
         {activeMenu === "control-center" && <ControlCenter />}
+        {activeMenu === "notifications" && <NotificationCenter />}
       </AnimatePresence>
     </>
   );
