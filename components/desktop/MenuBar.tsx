@@ -40,6 +40,7 @@ export function MenuBar() {
     spotlightOpen,
     toggleSpotlight,
     lockScreen,
+    openMissionControl,
   } = useWindowManager();
   const activeAppName = focusedWindow ? APPS[focusedWindow].shortLabel : "KARIE";
   const { showToast } = useToast();
@@ -215,6 +216,14 @@ export function MenuBar() {
                       {sortMode === "default" && (
                         <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       )}
+                    </button>
+                    <div className="my-1 h-px bg-white/10" />
+                    <button
+                      onClick={openMissionControl}
+                      className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                    >
+                      <span>Mission Control</span>
+                      <span className="text-[11px] opacity-60">⌃↑</span>
                     </button>
                   </motion.div>
                 )}

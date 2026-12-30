@@ -31,6 +31,7 @@ interface WindowManagerContextValue {
   focusWindow: (id: WindowId) => void;
   toggleWindow: (id: WindowId) => void;
   closeTopmostWindow: () => void;
+  minimizeTopmostWindow: () => void;
   activeMenu: MenuBarDropdown;
   toggleMenu: (menu: Exclude<MenuBarDropdown, null>) => void;
   closeMenu: () => void;
@@ -48,6 +49,10 @@ interface WindowManagerContextValue {
   locked: boolean;
   lockScreen: () => void;
   unlockScreen: () => void;
+  missionControlOpen: boolean;
+  openMissionControl: () => void;
+  closeMissionControl: () => void;
+  toggleMissionControl: () => void;
 }
 
 const WindowManagerContext = createContext<WindowManagerContextValue | null>(
@@ -63,6 +68,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [sortMode, setSortMode] = useState<DesktopSortMode>("default");
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [missionControlOpen, setMissionControlOpen] = useState(false);
 
   const visibleWindows = useMemo(
     () => openWindows.filter((id) => !minimizedWindows.includes(id)),
@@ -78,12 +84,14 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const toggleMenu = useCallback((menu: Exclude<MenuBarDropdown, null>) => {
     setContextMenu(null);
     setSpotlightOpen(false);
+    setMissionControlOpen(false);
     setActiveMenu((current) => (current === menu ? null : menu));
   }, []);
 
   const openContextMenu = useCallback((pos: Position) => {
     setActiveMenu(null);
     setSpotlightOpen(false);
+    setMissionControlOpen(false);
     setContextMenu(pos);
   }, []);
 
@@ -94,6 +102,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const openSpotlight = useCallback(() => {
     setActiveMenu(null);
     setContextMenu(null);
+    setMissionControlOpen(false);
     setSpotlightOpen(true);
   }, []);
 
@@ -104,13 +113,33 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const toggleSpotlight = useCallback(() => {
     setActiveMenu(null);
     setContextMenu(null);
+    setMissionControlOpen(false);
     setSpotlightOpen((prev) => !prev);
+  }, []);
+
+  const openMissionControl = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen(false);
+    setMissionControlOpen(true);
+  }, []);
+
+  const closeMissionControl = useCallback(() => {
+    setMissionControlOpen(false);
+  }, []);
+
+  const toggleMissionControl = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen(false);
+    setMissionControlOpen((prev) => !prev);
   }, []);
 
   const lockScreen = useCallback(() => {
     setActiveMenu(null);
     setContextMenu(null);
     setSpotlightOpen(false);
+    setMissionControlOpen(false);
     setLocked(true);
   }, []);
 
@@ -126,6 +155,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     setActiveMenu(null);
     setContextMenu(null);
     setSpotlightOpen(false);
+    setMissionControlOpen(false);
     setMinimizedWindows((prev) =>
       prev.includes(id) ? prev.filter((w) => w !== id) : prev
     );
@@ -173,6 +203,13 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     setMinimizedWindows((prev) => prev.filter((w) => w !== focusedWindow));
   }, [focusedWindow]);
 
+  const minimizeTopmostWindow = useCallback(() => {
+    if (!focusedWindow) return;
+    setMinimizedWindows((prev) =>
+      prev.includes(focusedWindow) ? prev : [...prev, focusedWindow]
+    );
+  }, [focusedWindow]);
+
   const isOpen = useCallback(
     (id: WindowId) => openWindows.includes(id),
     [openWindows]
@@ -209,6 +246,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
+      minimizeTopmostWindow,
       activeMenu,
       toggleMenu,
       closeMenu,
@@ -226,6 +264,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       locked,
       lockScreen,
       unlockScreen,
+      missionControlOpen,
+      openMissionControl,
+      closeMissionControl,
+      toggleMissionControl,
     }),
     [
       openWindows,
@@ -242,6 +284,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       focusWindow,
       toggleWindow,
       closeTopmostWindow,
+      minimizeTopmostWindow,
       activeMenu,
       toggleMenu,
       closeMenu,
@@ -258,6 +301,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       locked,
       lockScreen,
       unlockScreen,
+      missionControlOpen,
+      openMissionControl,
+      closeMissionControl,
+      toggleMissionControl,
     ]
   );
 

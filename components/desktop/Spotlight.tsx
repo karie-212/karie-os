@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Copy,
   Layers,
+  LayoutGrid,
   Lock,
   Search,
   Sparkles,
@@ -58,13 +59,19 @@ interface SpotlightItem {
   subtitle: string;
   keywords: string;
   Icon?: ComponentType;
-  badgeIcon?: "copy" | "stacks" | "cleanup" | "lock" | "external";
+  badgeIcon?: "copy" | "stacks" | "cleanup" | "lock" | "mission" | "external";
   run: () => void;
 }
 
 function SpotlightPanel() {
-  const { openWindow, closeSpotlight, toggleStacks, useStacks, lockScreen } =
-    useWindowManager();
+  const {
+    openWindow,
+    closeSpotlight,
+    toggleStacks,
+    useStacks,
+    lockScreen,
+    openMissionControl,
+  } = useWindowManager();
   const { showToast } = useToast();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -125,6 +132,17 @@ function SpotlightPanel() {
         run: () => {
           closeSpotlight();
           toggleStacks();
+        },
+      },
+      {
+        id: "action-mission-control",
+        section: "Quick Actions",
+        title: "Mission Control",
+        subtitle: "View all open windows at a glance",
+        keywords: "mission control expose windows overview".toLowerCase(),
+        badgeIcon: "mission",
+        run: () => {
+          openMissionControl();
         },
       },
       {
@@ -192,7 +210,15 @@ function SpotlightPanel() {
     ];
 
     return [...appItems, ...actionItems, ...linkItems];
-  }, [closeSpotlight, lockScreen, openWindow, showToast, toggleStacks, useStacks]);
+  }, [
+    closeSpotlight,
+    lockScreen,
+    openMissionControl,
+    openWindow,
+    showToast,
+    toggleStacks,
+    useStacks,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -388,6 +414,17 @@ function SpotlightPanel() {
                                 )}
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
+                              </span>
+                            ) : item.badgeIcon === "mission" ? (
+                              <span
+                                className={cn(
+                                  "flex h-6 w-6 items-center justify-center rounded-md",
+                                  active
+                                    ? "bg-white/20 text-white"
+                                    : "bg-white/10 text-white/75"
+                                )}
+                              >
+                                <LayoutGrid className="h-3.5 w-3.5" />
                               </span>
                             ) : item.badgeIcon === "lock" ? (
                               <span
