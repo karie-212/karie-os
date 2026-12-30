@@ -58,6 +58,22 @@ export function TitlebarIconButton({
   );
 }
 
+type ResizeDir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+
+const RESIZE_HANDLES: Array<{ dir: ResizeDir; className: string }> = [
+  { dir: "n", className: "inset-x-3 top-0 h-1.5 cursor-ns-resize" },
+  { dir: "s", className: "inset-x-3 bottom-0 h-1.5 cursor-ns-resize" },
+  { dir: "e", className: "inset-y-3 right-0 w-1.5 cursor-ew-resize" },
+  { dir: "w", className: "inset-y-3 left-0 w-1.5 cursor-ew-resize" },
+  { dir: "nw", className: "left-0 top-0 h-3 w-3 cursor-nwse-resize" },
+  { dir: "ne", className: "right-0 top-0 h-3 w-3 cursor-nesw-resize" },
+  { dir: "sw", className: "bottom-0 left-0 h-3 w-3 cursor-nesw-resize" },
+  { dir: "se", className: "bottom-0 right-0 h-3 w-3 cursor-nwse-resize" },
+];
+
+const MIN_WINDOW_WIDTH = 360;
+const MIN_WINDOW_HEIGHT = 260;
+
 interface DesktopWindowShellProps {
   app: AppDefinition;
   minimized: boolean;
@@ -79,11 +95,26 @@ function DesktopWindowShell({
   onFocus,
   children,
 }: DesktopWindowShellProps) {
+  const windowRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
   const savedOffsetRef = useRef({ x: 0, y: 0 });
+  const resizeStateRef = useRef<{
+    dir: ResizeDir;
+    startX: number;
+    startY: number;
+    startWidth: number;
+    startHeight: number;
+    startDragX: number;
+    startDragY: number;
+  } | null>(null);
   const [maximized, setMaximized] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const [customSize, setCustomSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const [titlebarSlot, setTitlebarSlot] = useState<HTMLDivElement | null>(null);
 
   const isDark = app.chrome === "dark";
@@ -105,16 +136,74 @@ function DesktopWindowShell({
     }
   };
 
+  const handleResizeStart = (
+    dir: ResizeDir,
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (maximized || minimized) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onFocus();
+    const rect = windowRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeStateRef.current = {
+      dir,
+      startX: event.clientX,
+      startY: event.clientY,
+      startWidth: rect.width,
+      startHeight: rect.height,
+      startDragX: dragX.get(),
+      startDragY: dragY.get(),
+    };
+    setResizing(true);
+  };
+
+  const handleResizeMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = resizeStateRef.current;
+    if (!state) return;
+
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+    const maxW = Math.max(MIN_WINDOW_WIDTH, window.innerWidth - 24);
+    const maxH = Math.max(MIN_WINDOW_HEIGHT, window.innerHeight - 104);
+
+    let nextW = state.startWidth;
+    let nextH = state.startHeight;
+
+    if (state.dir.includes("e")) {
+      nextW = Math.max(MIN_WINDOW_WIDTH, Math.min(maxW, state.startWidth + dx));
+    } else if (state.dir.includes("w")) {
+      nextW = Math.max(MIN_WINDOW_WIDTH, Math.min(maxW, state.startWidth - dx));
+      dragX.set(state.startDragX + (state.startWidth - nextW));
+    }
+
+    if (state.dir.includes("s")) {
+      nextH = Math.max(MIN_WINDOW_HEIGHT, Math.min(maxH, state.startHeight + dy));
+    } else if (state.dir.includes("n")) {
+      nextH = Math.max(MIN_WINDOW_HEIGHT, Math.min(maxH, state.startHeight - dy));
+      dragY.set(state.startDragY + (state.startHeight - nextH));
+    }
+
+    setCustomSize({ width: Math.round(nextW), height: Math.round(nextH) });
+  };
+
+  const handleResizeEnd = () => {
+    resizeStateRef.current = null;
+    setResizing(false);
+  };
+
   const inactiveLightClass = isDark
     ? "bg-white/20"
     : "bg-black/15 dark:bg-white/20";
 
   return (
     <motion.div
+      ref={windowRef}
       role="dialog"
       aria-label={app.title}
       aria-hidden={minimized}
-      drag={!maximized}
+      drag={!maximized && !resizing}
       dragControls={dragControls}
       dragListener={false}
       dragMomentum={false}
@@ -135,8 +224,16 @@ function DesktopWindowShell({
         transformOrigin: "50% 110%",
         x: dragX,
         y: dragY,
-        width: maximized ? "calc(100vw - 1.5rem)" : clampedWidth,
-        height: maximized ? "calc(100vh - 8.5rem)" : clampedHeight,
+        width: maximized
+          ? "calc(100vw - 1.5rem)"
+          : customSize
+            ? `${customSize.width}px`
+            : clampedWidth,
+        height: maximized
+          ? "calc(100vh - 8.5rem)"
+          : customSize
+            ? `${customSize.height}px`
+            : clampedHeight,
         left: maximized
           ? "0.75rem"
           : `clamp(1rem, calc(50vw - ${width / 2}px + ${offsetX}px), calc(100vw - 1rem - ${clampedWidth}))`,
@@ -146,7 +243,8 @@ function DesktopWindowShell({
         zIndex,
       }}
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl border shadow-2xl shadow-black/30 transition-[width,height,left,top] duration-200 ease-out",
+        "flex flex-col overflow-hidden rounded-xl border shadow-2xl shadow-black/30",
+        !resizing && "transition-[width,height,left,top] duration-200 ease-out",
         minimized && "pointer-events-none",
         isDark
           ? "border-white/15 bg-[#141417] text-neutral-100"
@@ -278,6 +376,19 @@ function DesktopWindowShell({
       <TitlebarSlotContext.Provider value={titlebarSlot}>
         <div className="min-h-0 flex-1">{children}</div>
       </TitlebarSlotContext.Provider>
+      {!maximized &&
+        !minimized &&
+        RESIZE_HANDLES.map((handle) => (
+          <div
+            key={handle.dir}
+            aria-hidden="true"
+            onPointerDown={(event) => handleResizeStart(handle.dir, event)}
+            onPointerMove={handleResizeMove}
+            onPointerUp={handleResizeEnd}
+            onPointerCancel={handleResizeEnd}
+            className={cn("absolute z-20 touch-none", handle.className)}
+          />
+        ))}
     </motion.div>
   );
 }
