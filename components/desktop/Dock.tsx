@@ -7,7 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { Fragment, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { DESKTOP_DOCK_ITEMS } from "@/config/dock";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/cn";
@@ -35,6 +35,16 @@ function DockIcon({
   onActivate,
 }: DockIconProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const bounceTimerRef = useRef<number | null>(null);
+  const [bouncing, setBouncing] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (bounceTimerRef.current !== null) {
+        window.clearTimeout(bounceTimerRef.current);
+      }
+    };
+  }, []);
 
   const distance = useTransform(mouseX, (value) => {
     const bounds = ref.current?.getBoundingClientRect();
@@ -50,23 +60,46 @@ function DockIcon({
   const size = useSpring(sizeSync, { mass: 0.15, stiffness: 260, damping: 16 });
   const Icon = item.Icon;
 
+  const handleClick = () => {
+    if (!running && item.action.type === "window") {
+      setBouncing(true);
+      if (bounceTimerRef.current !== null) {
+        window.clearTimeout(bounceTimerRef.current);
+      }
+      bounceTimerRef.current = window.setTimeout(() => {
+        setBouncing(false);
+        bounceTimerRef.current = null;
+      }, 480);
+    }
+    onActivate();
+  };
+
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="group/dock relative flex flex-col items-center gap-1">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-neutral-900/90 px-2.5 py-1 text-[11.5px] font-medium text-white opacity-0 shadow-xl backdrop-blur-xl transition-opacity duration-100 group-hover/dock:opacity-100 group-focus-within/dock:opacity-100"
+      >
+        {item.label}
+        <span className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-b border-r border-white/15 bg-neutral-900/90" />
+      </span>
       <motion.button
         ref={ref}
+        type="button"
         style={{ width: size, height: size }}
-        onClick={onActivate}
-        title={item.label}
+        animate={bouncing ? { y: [0, -14, 0, -6, 0] } : { y: 0 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        onClick={handleClick}
         aria-label={item.label}
         whileTap={{ scale: 0.9 }}
-        className="flex shrink-0 items-center justify-center drop-shadow-md"
+        className="flex shrink-0 items-center justify-center drop-shadow-md focus-visible:outline-none"
       >
         <Icon />
       </motion.button>
       <span
         className={cn(
           "h-1 w-1 rounded-full transition-opacity",
-          running ? "bg-white/70 opacity-100" : "opacity-0"
+          running ? "bg-white/75 opacity-100" : "opacity-0"
         )}
       />
     </div>

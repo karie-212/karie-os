@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ControlCenter } from "@/components/desktop/ControlCenter";
 import { IconImage } from "@/components/icons/IconImage";
-import { MENUBAR_APPS } from "@/config/apps";
+import { APPS, MENUBAR_APPS } from "@/config/apps";
 import { useClock } from "@/hooks/use-clock";
 import { useEscapeKey } from "@/hooks/use-escape-key";
 import { resetIconPositions } from "@/hooks/use-icon-positions";
@@ -30,6 +30,7 @@ export function MenuBar() {
   const today = useToday();
   const {
     openWindow,
+    focusedWindow,
     activeMenu,
     toggleMenu,
     closeMenu,
@@ -40,6 +41,7 @@ export function MenuBar() {
     spotlightOpen,
     toggleSpotlight,
   } = useWindowManager();
+  const activeAppName = focusedWindow ? APPS[focusedWindow].shortLabel : "KARIE";
   const { showToast } = useToast();
   const { wifi, focusMode } = useSystemPreferences();
   const [sleeping, setSleeping] = useState(false);
@@ -156,7 +158,7 @@ export function MenuBar() {
           </div>
 
           <span className="px-2 text-[13px] font-semibold tracking-tight text-white">
-            KARIE
+            {activeAppName}
           </span>
 
           <nav className="flex items-center gap-0.5">
