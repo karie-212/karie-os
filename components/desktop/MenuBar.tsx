@@ -11,7 +11,6 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { ControlCenter } from "@/components/desktop/ControlCenter";
 import { IconImage } from "@/components/icons/IconImage";
 import { APPS, MENUBAR_APPS } from "@/config/apps";
@@ -20,7 +19,6 @@ import { useEscapeKey } from "@/hooks/use-escape-key";
 import { resetIconPositions } from "@/hooks/use-icon-positions";
 import { useToday } from "@/hooks/use-today";
 import { cn } from "@/lib/cn";
-import { SLEEP_DURATION_MS } from "@/lib/constants";
 import { useSystemPreferences } from "@/providers/system-preferences";
 import { useToast } from "@/providers/toast-provider";
 import { useWindowManager } from "@/providers/window-manager";
@@ -40,33 +38,13 @@ export function MenuBar() {
     setSortMode,
     spotlightOpen,
     toggleSpotlight,
+    lockScreen,
   } = useWindowManager();
   const activeAppName = focusedWindow ? APPS[focusedWindow].shortLabel : "KARIE";
   const { showToast } = useToast();
   const { wifi, focusMode } = useSystemPreferences();
-  const [sleeping, setSleeping] = useState(false);
-  const sleepTimerRef = useRef<number | null>(null);
 
   useEscapeKey(activeMenu !== null, closeMenu);
-
-  const clearSleepTimer = useCallback(() => {
-    if (sleepTimerRef.current !== null) {
-      window.clearTimeout(sleepTimerRef.current);
-      sleepTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => clearSleepTimer, [clearSleepTimer]);
-
-  const triggerSleep = () => {
-    closeMenu();
-    clearSleepTimer();
-    setSleeping(true);
-    sleepTimerRef.current = window.setTimeout(() => {
-      setSleeping(false);
-      sleepTimerRef.current = null;
-    }, SLEEP_DURATION_MS);
-  };
 
   const handleCleanUp = () => {
     closeMenu();
@@ -138,7 +116,14 @@ export function MenuBar() {
                   </Link>
                   <div className="my-1 h-px bg-white/10" />
                   <button
-                    onClick={triggerSleep}
+                    onClick={lockScreen}
+                    className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                  >
+                    <span>Lock Screen</span>
+                    <span className="text-[11px] opacity-60">⌃⌘Q</span>
+                  </button>
+                  <button
+                    onClick={lockScreen}
                     className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                   >
                     Sleep
@@ -306,18 +291,6 @@ export function MenuBar() {
 
       <AnimatePresence>
         {activeMenu === "control-center" && <ControlCenter />}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {sleeping && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="pointer-events-none fixed inset-0 z-[999] bg-black"
-          />
-        )}
       </AnimatePresence>
     </>
   );

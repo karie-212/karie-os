@@ -11,6 +11,7 @@ export function WindowsLayer() {
     activeMenu,
     contextMenu,
     spotlightOpen,
+    locked,
     closeTopmostWindow,
   } = useWindowManager();
 
@@ -18,7 +19,8 @@ export function WindowsLayer() {
     visibleWindows.length > 0 &&
       activeMenu === null &&
       contextMenu === null &&
-      !spotlightOpen,
+      !spotlightOpen &&
+      !locked,
     closeTopmostWindow
   );
 

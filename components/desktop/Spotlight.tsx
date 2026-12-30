@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Copy,
   Layers,
+  Lock,
   Search,
   Sparkles,
   X,
@@ -57,12 +58,12 @@ interface SpotlightItem {
   subtitle: string;
   keywords: string;
   Icon?: ComponentType;
-  badgeIcon?: "copy" | "stacks" | "cleanup" | "external";
+  badgeIcon?: "copy" | "stacks" | "cleanup" | "lock" | "external";
   run: () => void;
 }
 
 function SpotlightPanel() {
-  const { openWindow, closeSpotlight, toggleStacks, useStacks } =
+  const { openWindow, closeSpotlight, toggleStacks, useStacks, lockScreen } =
     useWindowManager();
   const { showToast } = useToast();
   const [query, setQuery] = useState("");
@@ -126,6 +127,17 @@ function SpotlightPanel() {
           toggleStacks();
         },
       },
+      {
+        id: "action-lock-screen",
+        section: "Quick Actions",
+        title: "Lock Screen",
+        subtitle: "Switch to macOS Lock Screen",
+        keywords: "lock screen sleep privacy".toLowerCase(),
+        badgeIcon: "lock",
+        run: () => {
+          lockScreen();
+        },
+      },
     ];
 
     const linkItems: SpotlightItem[] = [
@@ -180,7 +192,7 @@ function SpotlightPanel() {
     ];
 
     return [...appItems, ...actionItems, ...linkItems];
-  }, [closeSpotlight, openWindow, showToast, toggleStacks, useStacks]);
+  }, [closeSpotlight, lockScreen, openWindow, showToast, toggleStacks, useStacks]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -377,6 +389,17 @@ function SpotlightPanel() {
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
                               </span>
+                            ) : item.badgeIcon === "lock" ? (
+                              <span
+                                className={cn(
+                                  "flex h-6 w-6 items-center justify-center rounded-md",
+                                  active
+                                    ? "bg-white/20 text-white"
+                                    : "bg-white/10 text-white/75"
+                                )}
+                              >
+                                <Lock className="h-3.5 w-3.5" />
+                              </span>
                             ) : (
                               <span
                                 className={cn(
@@ -430,18 +453,20 @@ function SpotlightPanel() {
 }
 
 export function Spotlight() {
-  const { spotlightOpen, closeSpotlight, toggleSpotlight } = useWindowManager();
+  const { spotlightOpen, closeSpotlight, toggleSpotlight, locked } =
+    useWindowManager();
 
-  useEscapeKey(spotlightOpen, closeSpotlight);
+  useEscapeKey(spotlightOpen && !locked, closeSpotlight);
 
   const handleGlobalShortcut = useCallback(
     (event: KeyboardEvent) => {
+      if (locked) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         toggleSpotlight();
       }
     },
-    [toggleSpotlight]
+    [locked, toggleSpotlight]
   );
 
   useEffect(() => {

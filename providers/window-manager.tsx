@@ -45,6 +45,9 @@ interface WindowManagerContextValue {
   openSpotlight: () => void;
   closeSpotlight: () => void;
   toggleSpotlight: () => void;
+  locked: boolean;
+  lockScreen: () => void;
+  unlockScreen: () => void;
 }
 
 const WindowManagerContext = createContext<WindowManagerContextValue | null>(
@@ -59,6 +62,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [useStacks, setUseStacks] = useState(false);
   const [sortMode, setSortMode] = useState<DesktopSortMode>("default");
   const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   const visibleWindows = useMemo(
     () => openWindows.filter((id) => !minimizedWindows.includes(id)),
@@ -101,6 +105,17 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     setActiveMenu(null);
     setContextMenu(null);
     setSpotlightOpen((prev) => !prev);
+  }, []);
+
+  const lockScreen = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen(false);
+    setLocked(true);
+  }, []);
+
+  const unlockScreen = useCallback(() => {
+    setLocked(false);
   }, []);
 
   const toggleStacks = useCallback(() => {
@@ -208,6 +223,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openSpotlight,
       closeSpotlight,
       toggleSpotlight,
+      locked,
+      lockScreen,
+      unlockScreen,
     }),
     [
       openWindows,
@@ -237,6 +255,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openSpotlight,
       closeSpotlight,
       toggleSpotlight,
+      locked,
+      lockScreen,
+      unlockScreen,
     ]
   );
 

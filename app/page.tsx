@@ -1,5 +1,6 @@
 import { DesktopHero } from "@/components/desktop/DesktopHero";
 import { Dock } from "@/components/desktop/Dock";
+import { LockScreen } from "@/components/desktop/LockScreen";
 import { MenuBar } from "@/components/desktop/MenuBar";
 import { Spotlight } from "@/components/desktop/Spotlight";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
@@ -22,6 +23,7 @@ export default function Home() {
       <WindowsBackdrop />
       <WindowsLayer />
       <Spotlight />
+      <LockScreen />
     </main>
   );
 }
