@@ -13,6 +13,7 @@ export function WindowsLayer() {
     spotlightOpen,
     missionControlOpen,
     locked,
+    restarting,
     closeTopmostWindow,
   } = useWindowManager();
 
@@ -22,7 +23,8 @@ export function WindowsLayer() {
       contextMenu === null &&
       !spotlightOpen &&
       !missionControlOpen &&
-      !locked,
+      !locked &&
+      !restarting,
     closeTopmostWindow
   );
 

@@ -53,6 +53,9 @@ interface WindowManagerContextValue {
   openMissionControl: () => void;
   closeMissionControl: () => void;
   toggleMissionControl: () => void;
+  restarting: boolean;
+  restartSystem: () => void;
+  finishRestart: () => void;
 }
 
 const WindowManagerContext = createContext<WindowManagerContextValue | null>(
@@ -69,6 +72,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [locked, setLocked] = useState(false);
   const [missionControlOpen, setMissionControlOpen] = useState(false);
+  const [restarting, setRestarting] = useState(false);
 
   const visibleWindows = useMemo(
     () => openWindows.filter((id) => !minimizedWindows.includes(id)),
@@ -145,6 +149,22 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
 
   const unlockScreen = useCallback(() => {
     setLocked(false);
+  }, []);
+
+  const restartSystem = useCallback(() => {
+    setActiveMenu(null);
+    setContextMenu(null);
+    setSpotlightOpen(false);
+    setMissionControlOpen(false);
+    setLocked(false);
+    setOpenWindows([]);
+    setMinimizedWindows([]);
+    setRestarting(true);
+  }, []);
+
+  const finishRestart = useCallback(() => {
+    setRestarting(false);
+    setLocked(true);
   }, []);
 
   const toggleStacks = useCallback(() => {
@@ -268,6 +288,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openMissionControl,
       closeMissionControl,
       toggleMissionControl,
+      restarting,
+      restartSystem,
+      finishRestart,
     }),
     [
       openWindows,
@@ -305,6 +328,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openMissionControl,
       closeMissionControl,
       toggleMissionControl,
+      restarting,
+      restartSystem,
+      finishRestart,
     ]
   );
 

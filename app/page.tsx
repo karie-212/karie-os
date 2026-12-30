@@ -1,3 +1,4 @@
+import { BootScreen } from "@/components/desktop/BootScreen";
 import { DesktopHero } from "@/components/desktop/DesktopHero";
 import { Dock } from "@/components/desktop/Dock";
 import { LockScreen } from "@/components/desktop/LockScreen";
@@ -26,6 +27,7 @@ export default function Home() {
       <Spotlight />
       <MissionControl />
       <LockScreen />
+      <BootScreen />
     </main>
   );
 }

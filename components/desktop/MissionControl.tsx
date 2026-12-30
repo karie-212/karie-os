@@ -36,13 +36,14 @@ export function MissionControl() {
     toggleMissionControl,
     lockScreen,
     locked,
+    restarting,
   } = useWindowManager();
 
-  useEscapeKey(missionControlOpen && !locked, closeMissionControl);
+  useEscapeKey(missionControlOpen && !locked && !restarting, closeMissionControl);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (locked) return;
+      if (locked || restarting) return;
 
       if (event.ctrlKey && event.key === "ArrowUp") {
         event.preventDefault();
@@ -79,6 +80,7 @@ export function MissionControl() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     locked,
+    restarting,
     missionControlOpen,
     toggleMissionControl,
     lockScreen,

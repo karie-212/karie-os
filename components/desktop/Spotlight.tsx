@@ -7,6 +7,7 @@ import {
   Layers,
   LayoutGrid,
   Lock,
+  RotateCcw,
   Search,
   Sparkles,
   X,
@@ -59,7 +60,14 @@ interface SpotlightItem {
   subtitle: string;
   keywords: string;
   Icon?: ComponentType;
-  badgeIcon?: "copy" | "stacks" | "cleanup" | "lock" | "mission" | "external";
+  badgeIcon?:
+    | "copy"
+    | "stacks"
+    | "cleanup"
+    | "lock"
+    | "mission"
+    | "restart"
+    | "external";
   run: () => void;
 }
 
@@ -71,6 +79,7 @@ function SpotlightPanel() {
     useStacks,
     lockScreen,
     openMissionControl,
+    restartSystem,
   } = useWindowManager();
   const { showToast } = useToast();
   const [query, setQuery] = useState("");
@@ -156,6 +165,17 @@ function SpotlightPanel() {
           lockScreen();
         },
       },
+      {
+        id: "action-restart",
+        section: "Quick Actions",
+        title: "Restart Mac",
+        subtitle: "Reboot with macOS boot screen",
+        keywords: "restart reboot boot load screen".toLowerCase(),
+        badgeIcon: "restart",
+        run: () => {
+          restartSystem();
+        },
+      },
     ];
 
     const linkItems: SpotlightItem[] = [
@@ -215,6 +235,7 @@ function SpotlightPanel() {
     lockScreen,
     openMissionControl,
     openWindow,
+    restartSystem,
     showToast,
     toggleStacks,
     useStacks,
@@ -316,7 +337,7 @@ function SpotlightPanel() {
             placeholder="Spotlight Search"
             className="min-w-0 flex-1 bg-transparent text-[17px] font-normal text-white placeholder:text-white/40 focus:outline-none"
           />
-          {query ? (
+          {query && (
             <button
               type="button"
               onClick={() => {
@@ -329,10 +350,6 @@ function SpotlightPanel() {
             >
               <X className="h-3.5 w-3.5" />
             </button>
-          ) : (
-            <kbd className="hidden rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-medium text-white/50 sm:inline">
-              ⌘K
-            </kbd>
           )}
         </div>
 
@@ -373,8 +390,8 @@ function SpotlightPanel() {
                           className={cn(
                             "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors",
                             active
-                              ? "bg-[#0a84ff] text-white"
-                              : "text-white/90 hover:bg-white/[0.07]"
+                              ? "bg-white/[0.11] text-white ring-1 ring-inset ring-white/[0.08]"
+                              : "text-white/85 hover:bg-white/[0.06]"
                           )}
                         >
                           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md">
@@ -387,8 +404,8 @@ function SpotlightPanel() {
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <Copy className="h-3.5 w-3.5" />
@@ -398,8 +415,8 @@ function SpotlightPanel() {
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <Layers className="h-3.5 w-3.5" />
@@ -409,8 +426,8 @@ function SpotlightPanel() {
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
@@ -420,8 +437,8 @@ function SpotlightPanel() {
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -431,19 +448,30 @@ function SpotlightPanel() {
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <Lock className="h-3.5 w-3.5" />
+                              </span>
+                            ) : item.badgeIcon === "restart" ? (
+                              <span
+                                className={cn(
+                                  "flex h-6 w-6 items-center justify-center rounded-md",
+                                  active
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
+                                )}
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
                               </span>
                             ) : (
                               <span
                                 className={cn(
                                   "flex h-6 w-6 items-center justify-center rounded-md",
                                   active
-                                    ? "bg-white/20 text-white"
-                                    : "bg-white/10 text-white/75"
+                                    ? "bg-white/15 text-white"
+                                    : "bg-white/[0.08] text-white/70"
                                 )}
                               >
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -458,7 +486,7 @@ function SpotlightPanel() {
                             <span
                               className={cn(
                                 "block truncate text-[11px]",
-                                active ? "text-white/80" : "text-white/45"
+                                active ? "text-white/60" : "text-white/40"
                               )}
                             >
                               {item.subtitle}
@@ -466,7 +494,7 @@ function SpotlightPanel() {
                           </span>
 
                           {active && (
-                            <span className="shrink-0 text-[11px] font-medium text-white/80">
+                            <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/70">
                               ↵
                             </span>
                           )}
@@ -481,7 +509,10 @@ function SpotlightPanel() {
         </div>
 
         <div className="flex items-center justify-between border-t border-white/10 bg-black/20 px-4 py-2 text-[11px] text-white/45">
-          <span>↑↓ Navigate · ↵ Open</span>
+          <div className="flex items-center gap-3">
+            <span>↑↓ Navigate</span>
+            <span>↵ Open</span>
+          </div>
           <span>Esc Close</span>
         </div>
       </motion.div>
@@ -490,20 +521,20 @@ function SpotlightPanel() {
 }
 
 export function Spotlight() {
-  const { spotlightOpen, closeSpotlight, toggleSpotlight, locked } =
+  const { spotlightOpen, closeSpotlight, toggleSpotlight, locked, restarting } =
     useWindowManager();
 
-  useEscapeKey(spotlightOpen && !locked, closeSpotlight);
+  useEscapeKey(spotlightOpen && !locked && !restarting, closeSpotlight);
 
   const handleGlobalShortcut = useCallback(
     (event: KeyboardEvent) => {
-      if (locked) return;
+      if (locked || restarting) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         toggleSpotlight();
       }
     },
-    [locked, toggleSpotlight]
+    [locked, restarting, toggleSpotlight]
   );
 
   useEffect(() => {

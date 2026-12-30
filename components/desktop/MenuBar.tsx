@@ -41,6 +41,7 @@ export function MenuBar() {
     toggleSpotlight,
     lockScreen,
     openMissionControl,
+    restartSystem,
   } = useWindowManager();
   const activeAppName = focusedWindow ? APPS[focusedWindow].shortLabel : "KARIE";
   const { showToast } = useToast();
@@ -119,10 +120,9 @@ export function MenuBar() {
                   <div className="my-1 h-px bg-white/10" />
                   <button
                     onClick={lockScreen}
-                    className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                    className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                   >
-                    <span>Lock Screen</span>
-                    <span className="text-[11px] opacity-60">⌃⌘Q</span>
+                    Lock Screen
                   </button>
                   <button
                     onClick={lockScreen}
@@ -131,10 +131,7 @@ export function MenuBar() {
                     Sleep
                   </button>
                   <button
-                    onClick={() => {
-                      closeMenu();
-                      showToast("Nice try - nothing to restart here");
-                    }}
+                    onClick={restartSystem}
                     className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                   >
                     Restart…
@@ -220,10 +217,9 @@ export function MenuBar() {
                     <div className="my-1 h-px bg-white/10" />
                     <button
                       onClick={openMissionControl}
-                      className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
+                      className="block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-white/90 transition hover:bg-[#0a84ff] hover:text-white"
                     >
-                      <span>Mission Control</span>
-                      <span className="text-[11px] opacity-60">⌃↑</span>
+                      Mission Control
                     </button>
                   </motion.div>
                 )}
